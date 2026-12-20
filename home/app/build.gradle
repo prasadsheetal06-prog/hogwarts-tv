@@ -2,7 +2,18 @@ plugins {
     id 'com.android.application'
 }
 
+// Hogwarts TV: Cedric's Groq key comes from the git-ignored tonight/secrets.properties (groq.key=...),
+// so it is never in the repository. It ends up only in the APK built on this computer, which is never committed.
+def hogwartsSecrets = new Properties()
+def hogwartsSecretsFile = rootProject.file('../tonight/secrets.properties')
+if (hogwartsSecretsFile.exists()) hogwartsSecretsFile.withInputStream { hogwartsSecrets.load(it) }
+def groqKey = (hogwartsSecrets.getProperty('groq.key') ?: '').trim()
+def groqModel = (hogwartsSecrets.getProperty('groq.model') ?: 'openai/gpt-oss-20b').trim()
+
 android {
+    buildFeatures {
+        buildConfig true
+    }
     namespace 'com.kartikmodi.halo.home'
     compileSdk 34
 
@@ -13,6 +24,8 @@ android {
         targetSdk 34
         versionCode 5
         versionName '2.4'
+        buildConfigField 'String', 'GROQ_KEY', '"' + groqKey.replace('\\', '\\\\').replace('"', '\\"') + '"'
+        buildConfigField 'String', 'GROQ_MODEL', '"' + groqModel.replace('\\', '\\\\').replace('"', '\\"') + '"'
     }
 
     buildTypes {

@@ -1,3 +1,11 @@
+# Hogwarts TV
+
+A Harry Potter themed fan remake of [Halo TV](https://github.com/kartik-modi/halo-tv) for Google TV. The Ambient screen becomes a Hogwarts night: a gold clock-tower clock, weather told by a broomstick, and **Cedric**, a beagle assistant with a bone-shaped badge and a Slytherin and Gryffindor scarf, who runs on Groq's free plan and speaks with the TV's own voice.
+
+*Fan project, not affiliated with or endorsed by Warner Bros. or the Harry Potter rights holders. It includes no film images, music or fonts: Cedric, the clock and the castle are original drawings. Based on Halo TV by Kartik Modi (MIT license, kept below). This product uses the TMDB API but is not endorsed or certified by TMDB.*
+
+---
+
 <p align="center"><img src="docs/banner.png" alt="Halo TV: Home, Ambient and Tonight on a TV" width="100%"></p>
 
 # Halo TV

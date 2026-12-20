@@ -103,6 +103,9 @@ echo "Platform: $PLATFORM (Home currently: ${CURRENT_HOME:-unknown})"
 bold "3/7  Keys, country and streaming apps (stored only in tonight/secrets.properties, which git ignores)"
 SECRETS=tonight/secrets.properties
 prop() { [ -f "$SECRETS" ] && grep -E "^$1=" "$SECRETS" | head -n 1 | cut -d= -f2- || true; }
+# Hogwarts TV: Cedric's free Groq key and model live in the same git-ignored file; keep them when it is rewritten.
+GROQ_KEY=${GROQ_KEY:-$(prop groq.key)}
+GROQ_MODEL=${GROQ_MODEL:-$(prop groq.model)}
 if [ "$DO_TONIGHT" = 1 ]; then
   if [ -f "$SECRETS" ] && [ -z "${TMDB_TOKEN:-}" ]; then
     echo "Using the keys in the existing $SECRETS."
@@ -148,7 +151,9 @@ if [ "$DO_TONIGHT" = 1 ]; then
       echo "tmdb.token=${TMDB_TOKEN}"
       echo "region=${REGION}"
       echo "$SERVICES_LINE"
-      echo "anthropic.key=${ANTHROPIC_KEY:-}"; } > "$SECRETS.tmp" && mv "$SECRETS.tmp" "$SECRETS" )
+      echo "anthropic.key=${ANTHROPIC_KEY:-}"
+      echo "groq.key=${GROQ_KEY:-}"
+      [ -n "${GROQ_MODEL:-}" ] && echo "groq.model=${GROQ_MODEL}"; true; } > "$SECRETS.tmp" && mv "$SECRETS.tmp" "$SECRETS" )
   echo "Wrote $SECRETS (readable only by you)."
 fi
 

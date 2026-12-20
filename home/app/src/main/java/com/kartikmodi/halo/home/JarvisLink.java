@@ -335,7 +335,7 @@ final class JarvisLink {
         JarvisMemory memory = JarvisMemory.get(app);
         if (MEM_LIST.matcher(t).matches()) {
             JSONArray all = memory.list();
-            if (all.length() == 0) return "Nothing yet, sir. I'll pick things up as we talk.";
+            if (all.length() == 0) return "Nothing yet, friend. I'll sniff things out as we talk.";
             StringBuilder b = new StringBuilder("I remember " + all.length() + (all.length() == 1 ? " thing" : " things") + ". Most recently: ");
             for (int i = 0; i < Math.min(3, all.length()); i++) {
                 if (i > 0) b.append(' ');
@@ -345,17 +345,17 @@ final class JarvisLink {
         }
         if (MEM_CLEAR.matcher(t).matches()) {
             memory.clear();
-            return "Done, sir. I've forgotten everything.";
+            return "Done. My memory is as fresh as a new scroll.";
         }
         Matcher m = MEM_FORGET.matcher(t);
         if (m.matches()) {
             String gone = memory.forget(m.group(1));
-            return gone == null ? "I don't seem to remember that, sir." : "Forgotten: " + gone;
+            return gone == null ? "I can't find that one in my memory, friend." : "Forgotten: " + gone;
         }
         m = MEM_ADD.matcher(t);
         if (m.matches()) {
             String what = original.replaceFirst("(?i)^remember (?:that )?", "").replaceAll("[.?!]+$", "");
-            return memory.remember(what) ? "I'll remember that, sir." : "I couldn't save that just now, sir.";
+            return memory.remember(what) ? "Got it, I'll remember that." : "I couldn't save that just now, sorry friend.";
         }
         return null;
     }

@@ -197,14 +197,14 @@
   .noteCard p { flex: 1; min-width: 0; font-size: 16px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
   .noteCard small { display: block; color: var(--faint); font-size: 12px; margin-top: 6px; }
 
-  /* Talk to Jarvis: opens the relay's microphone page (browsers allow the mic only over https). */
+  /* Talk to Cedric: opens the relay's microphone page (browsers allow the mic only over https). */
   .talk { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; margin: 0 0 14px; color: var(--fg); text-decoration: none; }
   .talk .orb { width: 44px; height: 44px; border-radius: 50%; flex: none;
     background: radial-gradient(circle at 36% 30%, #fff 0, #dfe2e8 18%, #9a9ea8 46%, #4a4d55 72%, #1d1e22 100%); box-shadow: 0 6px 16px rgba(0,0,0,.4); }
   .talk[hidden] { display: none; }
   .talk .grow { flex: 1; min-width: 0; } .talk b { display: block; font-weight: 600; font-size: 16px; }
   .talk .grow span { display: block; font-size: 13px; color: var(--dim); margin-top: 2px; }
-  /* Jarvis chat. */
+  /* Cedric chat. */
   body.tab-jarvis #np { display: none; }
   #view-jarvis { padding-bottom: calc(var(--tabbar) + 96px) !important; }
   .chat { display: flex; flex-direction: column; gap: 10px; }
@@ -308,11 +308,11 @@
   <div class="list" id="queue" hidden></div>
 </section>
 
-<!-- Jarvis -->
+<!-- Cedric -->
 <section class="view" id="view-jarvis">
-  <div class="head"><h1>Jarvis</h1><span class="status glass" data-status>Connecting…</span></div>
+  <div class="head"><h1>Cedric</h1><span class="status glass" data-status>Connecting…</span></div>
   <a class="talk glass" id="talkLink" hidden target="_blank" rel="noopener">
-    <span class="orb"></span><span class="grow"><b>Talk to Jarvis</b><span>Hands-free: tap once and keep talking, or just say “Jarvis, …”</span></span>
+    <span class="orb"></span><span class="grow"><b>Talk to Cedric</b><span>Hands-free: tap once and keep talking, or just say “Cedric, …”</span></span>
   </a>
   <div class="chat" id="chat"></div>
 </section>
@@ -359,22 +359,22 @@
   <div class="group glass" style="margin-top:12px">
     <button class="cell" id="locAuto"><span class="ic" style="--ibg:#3b82f6"><svg><use href="#i-globe"/></svg></span><span class="grow"><b>Use automatic location</b><span>Less exact: based on your internet provider</span></span><svg class="chev"><use href="#i-chev"/></svg></button>
   </div>
-  <div class="sub">Jarvis</div>
+  <div class="sub">Cedric</div>
   <div class="group glass">
-    <div class="cell"><span class="ic" style="--ibg:#10a37f"><svg><use href="#i-spark"/></svg></span><span class="grow"><b>OpenAI</b><span id="aiStatus">Natural voice and smarter answers</span></span></div>
+    <div class="cell"><span class="ic" style="--ibg:#10a37f"><svg><use href="#i-spark"/></svg></span><span class="grow"><b>Groq</b><span id="aiStatus">Natural voice and smarter answers</span></span></div>
     <div class="cell" style="gap:10px">
-      <input id="aiKey" type="password" placeholder="Paste your OpenAI API key (sk-…)" autocomplete="off" autocorrect="off" spellcheck="false"
+      <input id="aiKey" type="password" placeholder="Optional: paste a different Groq key (gsk_…)" autocomplete="off" autocorrect="off" spellcheck="false"
         style="flex:1;min-width:0;height:40px;background:rgba(255,255,255,.06);border:1px solid var(--hair);border-radius:10px;padding:0 12px;outline:none;font-size:15px">
       <button class="primary" id="aiSave" style="height:40px">Save</button>
     </div>
   </div>
-  <p class="hint" style="margin:10px 4px 0">Say “Alexa, ask Jarvis to…” and Jarvis answers on the TV. The key is kept on the TV only.</p>
+  <p class="hint" style="margin:10px 4px 0">Say “Alexa, ask Cedric to…” and Cedric answers on the TV. The key is kept on the TV only.</p>
 
-  <div class="sub">Jarvis remembers</div>
+  <div class="sub">Cedric remembers</div>
   <div class="group glass" id="memList"><div class="cell"><span class="grow"><span>Loading…</span></span></div></div>
-  <p class="hint" style="margin:10px 4px 0">Learnt from your conversations and kept on the TV. Only the few that matter go with each question. Say “Jarvis, remember that…” or “forget that…”.</p>
+  <p class="hint" style="margin:10px 4px 0">Learnt from your conversations and kept on the TV. Only the few that matter go with each question. Say “Cedric, remember that…” or “forget that…”.</p>
   <div class="group glass" style="margin-top:12px" id="memClearBox" hidden>
-    <button class="cell" id="memClear"><span class="ic" style="--ibg:#ef4444"><svg><use href="#i-x"/></svg></span><span class="grow"><b>Forget everything</b><span>Clears Jarvis’s long-term memory</span></span></button>
+    <button class="cell" id="memClear"><span class="ic" style="--ibg:#ef4444"><svg><use href="#i-x"/></svg></span><span class="grow"><b>Forget everything</b><span>Clears Cedric’s long-term memory</span></span></button>
   </div>
 
   <div class="sub">This TV</div>
@@ -384,7 +384,7 @@
 </section>
 
 <div id="composer" class="glass">
-  <textarea id="askText" rows="1" placeholder="Ask Jarvis… (tap 🎙 on the keyboard to talk)" enterkeyhint="send"></textarea>
+  <textarea id="askText" rows="1" placeholder="Ask Cedric… (tap 🎙 on the keyboard to talk)" enterkeyhint="send"></textarea>
   <button id="askBtn" aria-label="Send" disabled><svg><use href="#i-up"/></svg></button>
 </div>
 
@@ -410,7 +410,7 @@
 <!-- Tab bar -->
 <nav id="tabs" class="glass">
   <button class="tab on" data-tab="music"><svg><use href="#i-music"/></svg>Music</button>
-  <button class="tab" data-tab="jarvis"><svg><use href="#i-bot"/></svg>Jarvis</button>
+  <button class="tab" data-tab="jarvis"><svg><use href="#i-bot"/></svg>Cedric</button>
   <button class="tab" data-tab="notes"><svg><use href="#i-note"/></svg>Notes</button>
   <button class="tab" data-tab="settings"><svg><use href="#i-gear"/></svg>Settings</button>
 </nav>
@@ -621,14 +621,14 @@
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
   }
 
-  // ---------- Jarvis chat: typed or dictated with the keyboard's mic; the sun or moon on the TV answers too.
+  // ---------- Cedric chat: typed or dictated with the keyboard's mic; the sun or moon on the TV answers too.
   var chat = [];
   try { chat = JSON.parse(localStorage.getItem('jarvisChat') || '[]'); } catch (e) {}
   var AVATAR = '<span class="avatar"><svg><use href="#i-face"/></svg></span>';
   var IDEAS = ['What’s the weather?', 'Play some chill Punjabi', 'Remind me in 20 minutes to check the oven', 'How’s the air today?', 'Turn it down a bit', 'What’s playing?'];
   function renderChat(thinking) {
     if (!chat.length && !thinking) {
-      $('chat').innerHTML = '<div class="hello">' + AVATAR + '<b>Hi, I’m Jarvis</b><span>Ask me anything. I’ll answer here and out loud on the TV.</span></div>' +
+      $('chat').innerHTML = '<div class="hello">' + AVATAR + '<b>Hi, I’m Cedric</b><span>Ask me anything. I’ll answer here and out loud on the TV.</span></div>' +
         '<div class="chips" style="justify-content:center">' + IDEAS.map(function (t) { return '<button class="chip glass" data-idea="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
       return;
     }
@@ -732,28 +732,28 @@
   };
   $('locAuto').onclick = function () { send({ type: 'location', place: null }); toast('Using automatic location'); };
 
-  // ---------- Jarvis: OpenAI key.
+  // ---------- Cedric: OpenAI key.
   $('aiSave').onclick = function () {
     var k = $('aiKey').value.trim();
-    if (k && !/^sk-/.test(k)) { toast('That doesn’t look like an OpenAI key'); return; }
+    if (k && !/^gsk_/.test(k)) { toast('That doesn’t look like a Groq key'); return; }
     fetch('/api/jarvis/openai', { method: 'POST', body: JSON.stringify({ key: k }) }).then(function (r) { return r.json(); }).then(function (j) {
-      $('aiKey').value = ''; toast(j.openai ? 'OpenAI connected' : 'OpenAI key removed'); poll();
+      $('aiKey').value = ''; toast(j.openai ? 'Groq connected' : 'Using the built-in Groq key'); poll();
     }).catch(function () { toast('Couldn’t reach the TV'); });
   };
 
-  // ---------- Talk to Jarvis: the link (with this TV's phone key) once the relay is set up for it.
+  // ---------- Talk to Cedric: the link (with this TV's phone key) once the relay is set up for it.
   fetch('/api/jarvis/talk').then(function (r) { return r.json(); }).then(function (j) {
     if (j.url) { $('talkLink').href = j.url; $('talkLink').hidden = false; }
   }).catch(function () {});
 
-  // ---------- Jarvis's long-term memory: listed newest first; each can be deleted.
+  // ---------- Cedric's long-term memory: listed newest first; each can be deleted.
   function showMemory(j) {
     var list = (j && j.memories) || [];
     $('memList').innerHTML = list.length ? list.map(function (m) {
       return '<div class="cell"><span class="grow" style="white-space:normal"><b style="font-size:15px;font-weight:400">' + esc(m.text) + '</b></span>' +
         '<button data-forget="' + m.id + '" aria-label="Forget" style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none">' +
         '<svg style="width:14px;height:14px"><use href="#i-x"/></svg></button></div>';
-    }).join('') : '<div class="cell"><span class="grow"><span>Nothing yet. Jarvis picks things up as you talk.</span></span></div>';
+    }).join('') : '<div class="cell"><span class="grow"><span>Nothing yet. Cedric picks things up as you talk.</span></span></div>';
     $('memClearBox').hidden = !list.length;
     $('memList').querySelectorAll('[data-forget]').forEach(function (b) {
       b.onclick = function () { memory({ delete: +b.dataset.forget }); toast('Forgotten'); };
@@ -763,7 +763,7 @@
     fetch('/api/jarvis/memory', change ? { method: 'POST', body: JSON.stringify(change) } : undefined)
       .then(function (r) { return r.json(); }).then(showMemory).catch(function () {});
   }
-  $('memClear').onclick = function () { if (confirm('Forget everything Jarvis remembers about you?')) { memory({ clear: true }); toast('Jarvis has forgotten everything'); } };
+  $('memClear').onclick = function () { if (confirm('Forget everything Cedric remembers about you?')) { memory({ clear: true }); toast('Cedric has forgotten everything'); } };
   document.querySelector('.tab[data-tab="settings"]').addEventListener('click', function () { memory(); });
   memory();
 
@@ -832,7 +832,7 @@
       $('dur').textContent = fmt(state.duration);
       if (!draggingVolume && typeof state.volume === 'number') { $('volume').value = state.volume; paintVolume(); }
       $('aiStatus').textContent = s.openai ? 'Connected · natural voice and smarter answers' : 'Natural voice and smarter answers';
-      $('aiKey').placeholder = s.openai ? 'Key saved · paste a new one to replace' : 'Paste your OpenAI API key (sk-…)';
+      $('aiKey').placeholder = s.openai ? 'Key saved · paste a new one to replace' : 'Optional: paste a different Groq key (gsk_…)';
       if (s.place) {
         $('locName').textContent = s.place.name || 'Your location';
         $('locHow').textContent = s.place.manual ? 'Set from this phone' : 'Automatic, from your internet connection';

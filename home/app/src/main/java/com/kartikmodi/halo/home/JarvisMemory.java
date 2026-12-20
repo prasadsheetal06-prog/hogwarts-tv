@@ -34,7 +34,7 @@ final class JarvisMemory {
     private static final String TAG = "JarvisMemory";
     private static final int MAX_MEMORIES = 200;       // the least recently touched go first beyond this
     private static final int RECALL = 5;               // at most this many go with a question
-    private static final float RECALL_SCORE = 0.30f;   // cosine similarity; below this a memory is unrelated
+    private static final float RECALL_SCORE = 0.12f;   // shared words (Hogwarts TV matches memories by words on the TV)
     private static final float SAME_SCORE = 0.90f;     // a new memory this close to an old one replaces it
     private static final long QUIET_MS = 90_000;       // a conversation is over after this long without a word
     private static final int MAX_PENDING = 40;
@@ -235,7 +235,7 @@ final class JarvisMemory {
         float[][] q = OpenAi.embed(app, Collections.singletonList(what), 4000);
         if (q == null || q[0] == null) return null;
         synchronized (this) {
-            List<Memory> best = nearest(q[0], 1, 0.45f);
+            List<Memory> best = nearest(q[0], 1, 0.25f);
             if (best.isEmpty()) return null;
             memories.remove(best.get(0));
             pending.clear();   // or the conversation it came from would teach it again

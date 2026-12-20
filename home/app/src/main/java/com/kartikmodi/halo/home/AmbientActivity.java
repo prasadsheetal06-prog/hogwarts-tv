@@ -178,7 +178,9 @@ public class AmbientActivity extends Activity {
                 if (!"com.svox.pico".equals(engine)) { tts.shutdown(); startVoice("com.svox.pico"); }
                 return;
             }
-            langResult = tts.setLanguage(Locale.UK);
+            // Hogwarts TV: Indian English when the TV has it, else British English.
+            langResult = tts.setLanguage(new Locale("en", "IN"));
+            if (langResult < TextToSpeech.LANG_AVAILABLE) langResult = tts.setLanguage(Locale.UK);
             voiceEngine = engine;
             if (langResult < TextToSpeech.LANG_AVAILABLE && !"com.svox.pico".equals(engine)) {
                 tts.shutdown();
@@ -186,6 +188,7 @@ public class AmbientActivity extends Activity {
                 return;
             }
             tts.setSpeechRate(1.0f);
+            tts.setPitch(1.12f);   // Cedric: a touch brighter than the default voice
             // Speech is rendered to a file and played here, so its loudness can move the mouth.
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) { }
@@ -467,9 +470,9 @@ public class AmbientActivity extends Activity {
             if (tts != null) tts.stop();
             voiceThread.execute(() -> {
                 if (turn != voiceTurn) return;   // a newer answer came in while this one waited
-                if (OpenAi.configured(AmbientActivity.this) && streamOpenAi(text, turn)) return;
+                if (OpenAi.hasVoice(AmbientActivity.this) && streamOpenAi(text, turn)) return;
                 if (turn != voiceTurn) return;
-                if (OpenAi.configured(AmbientActivity.this)) Log.w("Jarvis", "OpenAI voice failed; using the TV voice");
+                if (OpenAi.hasVoice(AmbientActivity.this)) Log.w("Cedric", "Paid voice failed; using the TV voice");
                 if (!ttsReady) { toPage("flap"); return; }
                 tts.synthesizeToFile(text, null, speechFile(".wav"), "jarvis" + System.currentTimeMillis());
             });
