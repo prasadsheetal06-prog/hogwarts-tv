@@ -62,6 +62,7 @@ public class AmbientActivity extends Activity {
 
     @Override
     protected void onResume() {
+        ServiceKeeper.ensureEnabled(this);   // Hogwarts TV: keep the Home service on (see ServiceKeeper)
         super.onResume();
         pausedAt = 0;
     }

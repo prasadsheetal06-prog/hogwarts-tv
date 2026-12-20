@@ -12,6 +12,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Hogwarts TV: which apps are used most (names and hours only), for Cedric. Granted by install.sh over ADB. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- Hogwarts TV: switch HomeKeyService back on if it is ever turned off (ServiceKeeper). Granted by install.sh. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Voice assistant (in testing): the TV's built-in microphone. Granted with pm grant at install. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Measuring Jarvis's own voice (Visualizer) to move the mouth. -->
@@ -115,6 +118,13 @@
             android:theme="@android:style/Theme.NoDisplay" />
         <!-- Home button for remotes that send KEYCODE_ALL_APPS (Xiaomi). Opt-in: HOME_KEY_SERVICE=1
              install.sh; see HomeKeyService. -->
+        <!-- Hogwarts TV: at start-up, put the Home service back on if it was switched off. -->
+        <receiver android:name=".ServiceKeeper" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".HomeKeyService"
             android:label="@string/home_key_name"

@@ -184,6 +184,8 @@ enable_service() {   # appends to enabled_accessibility_services without droppin
 if [ "$DO_HOME" = 1 ]; then
   bold "5/7  Installing Home + Ambient"
   install_apk home/app/build/outputs/apk/release/app-release.apk halo-home
+  # Hogwarts TV: let the launcher switch its Home service back on by itself (ServiceKeeper).
+  tv "pm grant $HOME_PKG android.permission.WRITE_SECURE_SETTINGS" >/dev/null 2>&1 || echo "(Could not grant secure settings; the Home service won't repair itself.)"
   # Hogwarts TV: usage access, so Cedric knows which apps are used most (names and hours only).
   tv "appops set $HOME_PKG GET_USAGE_STATS allow" >/dev/null 2>&1 || echo "(Could not grant usage access; Cedric just won't know your top apps.)"
   START_OUT=$(tv "am start -W -n $HOME_PKG/.MainActivity")

@@ -40,6 +40,9 @@ public class HomeKeyService extends AccessibilityService {
         settingsKeycodes = config.settingsKeycodes;
         settingsPanel = config.settingsKeyPanel;
         appKeys = RemoteKeys.parseAppKeys(config.appKeys);
+        // Hogwarts TV: right after the TV starts, Google's home is already up before this service binds, so no
+        // window change will arrive: open this launcher once, a moment after start-up settles.
+        if (android.os.SystemClock.elapsedRealtime() < 4 * 60 * 1000) handler.postDelayed(openHome, 3000);
     }
 
     private boolean isSettingsKey(KeyEvent event) {
@@ -78,6 +81,9 @@ public class HomeKeyService extends AccessibilityService {
 
     /** Fire OS keeps Home and its Settings screens in this package, so it can never be disabled. */
     static final String FIRE_OS_LAUNCHER = "com.amazon.tv.launcher";
+    /** Hogwarts TV: Google TV's own home. Google keeps it the default Home (another can't replace it on many
+     *  sets), so it comes to the front on waking from standby, on Back out of an app and on the Home button. */
+    static final String GOOGLE_TV_LAUNCHER = "com.google.android.apps.tv.launcherx";
     /** Fire OS's Settings grid, also in Amazon's launcher; it can be started directly. */
     static final String FIRE_OS_SETTINGS = "com.amazon.tv.launcher.ui.MainSettingsActivity";
     /** How long Amazon's home may sit in front on its way to Settings before it counts as Home. */
@@ -107,6 +113,15 @@ public class HomeKeyService extends AccessibilityService {
         if ("com.amazon.vizzini".contentEquals(pkg)) AmbientActivity.alexaListening(true);
         if ("com.amazon.vizzini".contentEquals(pkg) || "com.amazon.aria".contentEquals(pkg)) alexaAt = System.currentTimeMillis();
         boolean amazonHome = FIRE_OS_LAUNCHER.contentEquals(pkg) && cls.toString().contains("HomeActivity");
+        // Hogwarts TV: Google TV's home in front means the person is going "home": bring this launcher up instead.
+        boolean googleHome = GOOGLE_TV_LAUNCHER.contentEquals(pkg) && cls.toString().contains("HomeActivity");
+        if (googleHome) {
+            handler.removeCallbacks(openHome);
+            hopPending = false;
+            lastPackage = pkg;
+            openHome();
+            return;
+        }
         if (!amazonHome) {
             // Anything else in front, Settings included, cancels a pending redirect. Bare FrameLayout
             // events are transient window frames, not a screen the person landed on.
