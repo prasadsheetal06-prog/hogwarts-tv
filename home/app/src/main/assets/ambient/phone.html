@@ -91,10 +91,18 @@
   .seg { display: flex; padding: 3px; border-radius: 12px; margin-top: 16px; position: relative; }
   .seg button { flex: 1; height: 34px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--dim); position: relative; z-index: 1; transition: color .25s; }
   .seg button.on { color: var(--fg); }
-  .seg .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 9px;
+  .seg .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(33.333% - 2px); border-radius: 9px;
     background: rgba(255,255,255,.14); box-shadow: 0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12);
     transition: transform .3s cubic-bezier(.3,.7,.2,1); }
-  .seg.right .thumb { transform: translateX(100%); }
+  .seg[data-pos="1"] .thumb { transform: translateX(100%); }
+  .seg[data-pos="2"] .thumb { transform: translateX(200%); }
+  /* Hogwarts TV: the owner's YouTube Music playlists. */
+  .plAdd { display: flex; gap: 8px; padding: 8px; border-radius: 14px; margin: 14px 0 12px; }
+  .plAdd input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--fg); font: inherit; font-size: 15px; padding: 8px 10px; }
+  .plAdd button, .plBtn { padding: 8px 14px; border-radius: 10px; background: rgba(255,255,255,.14); color: var(--fg); font-size: 14px; font-weight: 600; }
+  .plBtn.x { padding: 8px 11px; color: var(--dim); }
+  .plRow .grow b { white-space: normal; }
+  .plHow { font-size: 13px; color: var(--faint); line-height: 1.5; padding: 4px 6px 18px; }
   .count { font-size: 12px; color: var(--faint); margin-left: 4px; }
 
   /* Song rows. */
@@ -303,9 +311,15 @@
     <span class="thumb"></span>
     <button class="on" data-seg="results">Results</button>
     <button data-seg="queue">Up next<span class="count" id="qCount"></span></button>
+    <button data-seg="playlists">Playlists</button>
   </div>
   <div class="list" id="results"><div class="empty">Start typing to find a song.<br>Tap it to play on the TV, or <b>+</b> to add it to Up next.</div></div>
   <div class="list" id="queue" hidden></div>
+  <div class="list" id="playlists" hidden>
+    <div class="plAdd glass"><input id="plUrl" type="url" placeholder="Paste a YouTube Music playlist link" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button id="plAddBtn">Add</button></div>
+    <div class="group glass" id="plList"><div class="cell"><span class="grow"><span>Loading…</span></span></div></div>
+    <div class="plHow">In YouTube Music: open a playlist → <b>Share</b> → <b>Copy link</b>, then paste it here. Private playlists can’t play on the TV: set them to <b>Unlisted</b> first. “Liked music” can’t be shared.</div>
+  </div>
 </section>
 
 <!-- Cedric -->
@@ -443,10 +457,46 @@
     b.onclick = function () {
       seg = b.dataset.seg;
       document.querySelectorAll('#seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      $('seg').classList.toggle('right', seg === 'queue');
-      $('results').hidden = seg !== 'results'; $('queue').hidden = seg !== 'queue';
+      $('seg').dataset.pos = seg === 'queue' ? '1' : seg === 'playlists' ? '2' : '0';
+      $('results').hidden = seg !== 'results'; $('queue').hidden = seg !== 'queue'; $('playlists').hidden = seg !== 'playlists';
+      if (seg === 'playlists') loadPlaylists();
     };
   });
+
+  // ---------- Hogwarts TV: the owner's YouTube Music playlists, kept on the TV. Play or shuffle one on the TV;
+  // Cedric can play them by name too ("play my chill playlist").
+  function renderPlaylists(list) {
+    $('plList').innerHTML = list.length ? list.map(function (p) {
+      return '<div class="cell plRow"><span class="grow"><b>' + esc(p.title) + '</b><span>' + (p.count ? p.count + ' songs' : '') + '</span></span>' +
+        '<button class="plBtn" data-pl-play="' + esc(p.id) + '">Play</button><button class="plBtn" data-pl-shuffle="' + esc(p.id) + '">Shuffle</button>' +
+        '<button class="plBtn x" data-pl-remove="' + esc(p.id) + '" aria-label="Remove">✕</button></div>';
+    }).join('') : '<div class="cell"><span class="grow"><span>No playlists yet. Paste a link above.</span></span></div>';
+  }
+  function loadPlaylists() {
+    fetch('/api/playlists').then(function (r) { return r.json(); }).then(function (j) { renderPlaylists(j.playlists || []); })
+      .catch(function () { toast('Couldn’t reach the TV'); });
+  }
+  function addPlaylist() {
+    var url = $('plUrl').value.trim();
+    if (!url) return;
+    $('plAddBtn').textContent = '…';
+    fetch('/api/playlists', { method: 'POST', body: JSON.stringify({ url: url }) }).then(function (r) { return r.json(); }).then(function (j) {
+      $('plAddBtn').textContent = 'Add';
+      if (j.error) { toast(j.error); return; }
+      $('plUrl').value = ''; renderPlaylists(j.playlists || []); toast('Added ' + j.added);
+    }).catch(function () { $('plAddBtn').textContent = 'Add'; toast('Couldn’t reach the TV'); });
+  }
+  $('plAddBtn').onclick = addPlaylist;
+  $('plUrl').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addPlaylist(); } });
+  $('plList').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.plPlay) { send({ type: 'playlist', id: b.dataset.plPlay, shuffle: false }); toast('Playing on the TV'); }
+    else if (b.dataset.plShuffle) { send({ type: 'playlist', id: b.dataset.plShuffle, shuffle: true }); toast('Shuffling on the TV'); }
+    else if (b.dataset.plRemove) {
+      fetch('/api/playlists/remove', { method: 'POST', body: JSON.stringify({ id: b.dataset.plRemove }) })
+        .then(function (r) { return r.json(); }).then(function (j) { renderPlaylists(j.playlists || []); });
+    }
+  };
 
   // ---------- Search as you type: suggestions right away, results once typing pauses.
   var results = [], sugTimer, resTimer, seq = 0, lastQuery = '';

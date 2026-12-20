@@ -111,6 +111,8 @@ final class OpenAi {
         JSONArray tools = new JSONArray()
                 .put(tool("play_song", "Search YouTube and play a song now.", "query", "Song, artist or mood to search for"))
                 .put(tool("queue_song", "Search YouTube and add a song to the end of the queue.", "query", "Song or artist"))
+                .put(tool("play_playlist", "Play one of the user's saved YouTube Music playlists (listed in saved_playlists), shuffled. Use it whenever they ask for one of their playlists.",
+                        "name", "The playlist's name, as in saved_playlists"))
                 .put(tool("control", "Music transport.", "action", "One of: pause, resume, next, previous"))
                 .put(tool("set_volume", "Set the music volume.", "level", "0 to 100"))
                 .put(tool("add_note", "Show a note on the TV.", "text", "The note"))

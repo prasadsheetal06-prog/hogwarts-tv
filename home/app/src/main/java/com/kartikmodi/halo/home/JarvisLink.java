@@ -578,6 +578,13 @@ final class JarvisLink {
         // Hogwarts TV: the apps used most on this TV this week (names and hours only), for fitting suggestions.
         String used = AppUsage.summary(app);
         if (!used.isEmpty()) ctx.put("tv_apps_used_most_last_7_days", used);
+        // Hogwarts TV: the owner's saved YouTube Music playlists, by name, for play_playlist.
+        JSONArray lists = RemoteServer.savedPlaylists(app);
+        if (lists.length() > 0) {
+            JSONArray names = new JSONArray();
+            for (int i = 0; i < lists.length(); i++) names.put(lists.getJSONObject(i).optString("title"));
+            ctx.put("saved_playlists", names);
+        }
         JSONArray past = new JSONArray();
         String mem;
         synchronized (history) {
@@ -649,6 +656,24 @@ final class JarvisLink {
         return b.toString().replace("..", ".").trim();
     }
 
+    /** Hogwarts TV: the saved playlist whose name best matches what was said (shared words), or null. */
+    private JSONObject findPlaylist(String said) {
+        JSONArray lists = RemoteServer.savedPlaylists(app);
+        java.util.Set<String> want = new java.util.HashSet<>(java.util.Arrays.asList(said.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")));
+        want.removeAll(java.util.Arrays.asList("", "my", "the", "playlist", "play", "list", "songs", "music", "please"));
+        JSONObject best = null;
+        int bestScore = 0;
+        for (int i = 0; i < lists.length(); i++) {
+            JSONObject p = lists.optJSONObject(i);
+            if (p == null) continue;
+            int score = 0;
+            for (String w : p.optString("title").toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) if (want.contains(w)) score++;
+            if (score > bestScore) { bestScore = score; best = p; }
+        }
+        if (best == null && lists.length() == 1 && want.isEmpty()) best = lists.optJSONObject(0);   // "play my playlist"
+        return best;
+    }
+
     private String act(String name, JSONObject a, boolean firstPlay) throws Exception {
         switch (name) {
             case "play_song":
@@ -658,6 +683,12 @@ final class JarvisLink {
                 boolean play = name.equals("play_song") && firstPlay;
                 server.command(new JSONObject().put("type", play ? "play" : "enqueue").put("item", hit));
                 return (play ? "Playing " : "Queued ") + say(hit) + ".";
+            }
+            case "play_playlist": {   // Hogwarts TV
+                JSONObject p = findPlaylist(a.optString("name"));
+                if (p == null) return "I couldn't find a playlist called " + a.optString("name") + ". Add it on your phone under Music, Playlists.";
+                server.command(new JSONObject().put("type", "playlist").put("id", p.optString("id")).put("shuffle", true));
+                return "Playing your " + p.optString("title") + " playlist.";
             }
             case "control": {
                 String act = a.optString("action");

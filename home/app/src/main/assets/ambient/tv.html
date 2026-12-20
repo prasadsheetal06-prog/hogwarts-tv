@@ -1067,6 +1067,15 @@
           state.queue.splice(to, 0, state.queue.splice(from, 1)[0]); persist(); show();
         }
         break;
+      case 'playlist':   // Hogwarts TV: one of the owner's YouTube Music playlists becomes Up next
+        fetch(API + '/api/playlist?id=' + encodeURIComponent(c.id)).then(function (r) { return r.json(); }).then(function (p) {
+          var items = (p.items || []).slice();
+          if (!items.length) { toast('Can’t open that playlist (is it Private?)'); return; }
+          if (c.shuffle) for (var i = items.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = items[i]; items[i] = items[j]; items[j] = t; }
+          state.queue = items; state.index = -1; persist(); playAt(0);
+          toast('▶ ' + (p.title || 'Playlist') + (c.shuffle ? ' · shuffled' : ''));
+        }).catch(function () { toast('Couldn’t reach YouTube for that playlist'); });
+        break;
       case 'jump': playAt(c.index); break;
       case 'remove':
         if (c.index > state.index) { state.queue.splice(c.index, 1); persist(); show(); }

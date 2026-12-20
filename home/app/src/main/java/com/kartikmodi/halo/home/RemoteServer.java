@@ -180,6 +180,22 @@ final class RemoteServer {
             case "/api/search":
                 sendJson(out, search(query.containsKey("q") ? query.get("q") : ""));
                 return;
+            // Hogwarts TV: the owner's YouTube Music playlists, kept on the TV.
+            case "/api/playlists":
+                if ("POST".equals(method)) {
+                    sendJson(out, addPlaylist(app, new JSONObject(body).optString("url")));
+                } else {
+                    sendJson(out, new JSONObject().put("playlists", savedPlaylists(app)));
+                }
+                return;
+            case "/api/playlists/remove":
+                if (!"POST".equals(method)) break;
+                removePlaylist(app, new JSONObject(body).optString("id"));
+                sendJson(out, new JSONObject().put("playlists", savedPlaylists(app)));
+                return;
+            case "/api/playlist":
+                sendJson(out, playlist(query.containsKey("id") ? query.get("id") : ""));
+                return;
             case "/api/suggest":
                 sendJson(out, suggest(query.containsKey("q") ? query.get("q") : ""));
                 return;
@@ -293,7 +309,7 @@ final class RemoteServer {
             pending.add(cmd);
         }
         String type = cmd.optString("type");
-        boolean wantsScreen = type.equals("play") || type.equals("enqueue");
+        boolean wantsScreen = type.equals("play") || type.equals("enqueue") || type.equals("playlist");   // Hogwarts TV: playlists too
         if (wantsScreen && System.currentTimeMillis() - lastTvSync > 3000) openAmbient();
     }
 
@@ -372,6 +388,116 @@ final class RemoteServer {
             // No suggestions is fine; the search itself still works.
         }
         return new JSONObject().put("suggestions", out);
+    }
+
+    // ---- Hogwarts TV: playlists. The songs come from the same endpoint youtube.com's watch page uses for a
+    // playlist's queue (no API key, no sign-in), so a playlist has to be Public or Unlisted; a Private one,
+    // and "Liked music", can't be read. Saved playlists live in the TV's preferences.
+
+    private static final String PLAYLISTS = "hogwarts_playlists";
+
+    /** The playlist id in a YouTube or YouTube Music link (list=...), or the text itself if it is an id. */
+    static String playlistId(String urlOrId) {
+        String t = urlOrId == null ? "" : urlOrId.trim();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("[?&]list=([A-Za-z0-9_-]{10,})").matcher(t);
+        if (m.find()) return m.group(1);
+        return t.matches("[A-Za-z0-9_-]{10,}") ? t : "";
+    }
+
+    static JSONArray savedPlaylists(Context c) {
+        try {
+            return new JSONArray(c.getSharedPreferences(PLAYLISTS, Context.MODE_PRIVATE).getString("list", "[]"));
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
+    }
+
+    private static void savePlaylists(Context c, JSONArray list) {
+        c.getSharedPreferences(PLAYLISTS, Context.MODE_PRIVATE).edit().putString("list", list.toString()).apply();
+    }
+
+    /** Reads the playlist to check it can be played, then keeps its name and size. */
+    static JSONObject addPlaylist(Context c, String url) throws JSONException {
+        String id = playlistId(url);
+        if (id.isEmpty()) return new JSONObject().put("playlists", savedPlaylists(c)).put("error", "That doesn’t look like a playlist link");
+        JSONObject p = playlist(id);
+        int n = p.optJSONArray("items") == null ? 0 : p.getJSONArray("items").length();
+        if (n == 0) return new JSONObject().put("playlists", savedPlaylists(c))
+                .put("error", "Can’t open that playlist. If it’s Private, set it to Unlisted in YouTube Music and try again.");
+        JSONArray list = savedPlaylists(c), next = new JSONArray();
+        for (int i = 0; i < list.length(); i++) if (!id.equals(list.getJSONObject(i).optString("id"))) next.put(list.get(i));
+        next.put(new JSONObject().put("id", id).put("title", p.optString("title", "Playlist")).put("count", p.optInt("total", n)));
+        savePlaylists(c, next);
+        return new JSONObject().put("playlists", next).put("added", p.optString("title", "Playlist"));
+    }
+
+    static void removePlaylist(Context c, String id) {
+        JSONArray list = savedPlaylists(c), next = new JSONArray();
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject p = list.optJSONObject(i);
+            if (p != null && !p.optString("id").equals(id)) next.put(p);
+        }
+        savePlaylists(c, next);
+    }
+
+    /** {id, title, total, items: [{id, title, artist, spoken, duration}]}: up to 200 songs, in order. */
+    static JSONObject playlist(String id) throws JSONException {
+        JSONObject outp = new JSONObject().put("id", id).put("items", new JSONArray());
+        if (id == null || !id.matches("[A-Za-z0-9_-]{10,}")) return outp;
+        try {
+            JSONObject client = new JSONObject()
+                    .put("clientName", "WEB").put("clientVersion", "2.20250101.00.00").put("hl", "en").put("gl", "IN");
+            JSONObject req = new JSONObject().put("context", new JSONObject().put("client", client)).put("playlistId", id);
+            HttpURLConnection c = (HttpURLConnection) new URL("https://www.youtube.com/youtubei/v1/next?prettyPrint=false").openConnection();
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(12000);
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json");
+            c.setRequestProperty("Cookie", "SOCS=CAI");
+            try (OutputStream o = c.getOutputStream()) {
+                o.write(req.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            try (InputStream in = c.getInputStream()) {
+                byte[] chunk = new byte[16384];
+                int n;
+                while ((n = in.read(chunk)) > 0) buf.write(chunk, 0, n);
+            }
+            JSONObject res = new JSONObject(buf.toString("UTF-8"));
+            JSONObject pl = res.optJSONObject("contents") == null ? null : res.getJSONObject("contents")
+                    .optJSONObject("twoColumnWatchNextResults");
+            pl = pl == null ? null : pl.optJSONObject("playlist");
+            pl = pl == null ? null : pl.optJSONObject("playlist");
+            if (pl == null) return outp;
+            outp.put("title", pl.optString("title", "Playlist")).put("total", pl.optInt("totalVideos", 0));
+            JSONArray rows = pl.optJSONArray("contents");
+            JSONArray items = outp.getJSONArray("items");
+            for (int i = 0; rows != null && i < rows.length(); i++) {
+                JSONObject v = rows.getJSONObject(i).optJSONObject("playlistPanelVideoRenderer");
+                if (v == null || !v.has("videoId")) continue;
+                String title = text(v.optJSONObject("title"));
+                String artist = text(v.optJSONObject("shortBylineText")).replaceAll(" - Topic$", "");
+                if (title.isEmpty()) continue;
+                items.put(new JSONObject().put("id", v.getString("videoId")).put("title", title).put("artist", artist)
+                        .put("spoken", SongName.spoken(title, artist))
+                        .put("duration", v.has("lengthText") ? text(v.getJSONObject("lengthText")) : ""));
+            }
+            if (outp.optInt("total", 0) == 0) outp.put("total", items.length());
+        } catch (IOException e) {
+            outp.put("error", "YouTube didn’t answer: " + e.getMessage());
+        }
+        return outp;
+    }
+
+    /** simpleText, or the runs joined. */
+    private static String text(JSONObject t) {
+        if (t == null) return "";
+        if (t.has("simpleText")) return t.optString("simpleText");
+        JSONArray runs = t.optJSONArray("runs");
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; runs != null && i < runs.length(); i++) b.append(runs.optJSONObject(i).optString("text"));
+        return b.toString();
     }
 
     // ---- YouTube search through the same endpoint youtube.com's own search page uses; no API key.
