@@ -239,7 +239,11 @@ if [ "$DO_HOME" = 1 ]; then
   # ---------------------------------------------------------------- 6. Waves backdrop
   if [ "$VIDEO" = 1 ]; then
     bold "6/7  Waves backdrop"
-    push assets/waves.mp4 /data/local/tmp/halo-motion.mp4
+    # Hogwarts TV: the owner's own backdrop (git-ignored) if this computer has one, else Halo's Waves.
+  MOTION=assets/waves.mp4
+  [ -f private/home_motion.mp4 ] && MOTION=private/home_motion.mp4
+  echo "Backdrop: $MOTION"
+  push "$MOTION" /data/local/tmp/halo-motion.mp4
     tv "content write --uri content://$HOME_PKG.theme/motion.mp4 < /data/local/tmp/halo-motion.mp4 && echo video-written; rm -f /data/local/tmp/halo-motion.mp4"
     tv "am force-stop $HOME_PKG; am start -n $HOME_PKG/.MainActivity >/dev/null; echo restarted"
   fi

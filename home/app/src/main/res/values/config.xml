@@ -10,13 +10,15 @@
     <string-array name="dock_apps">
         <!-- Each app is listed by its Google TV / Android TV package and its Fire TV package; whichever is
              not installed is skipped. The Halo TV entry is the AMBIENT tile. -->
+        <!-- Hogwarts TV: JioHotstar first, the app used most on this TV. -->
+        <item>in.startv.hotstar</item>
         <item>com.netflix.ninja</item>
         <item>com.amazon.amazonvideo.livingroom</item>
         <item>com.amazon.firebat</item>
         <item>com.google.android.youtube.tv</item>
         <item>com.amazon.firetv.youtube</item>
-        <item>com.disney.disneyplus</item>
         <item>com.kartikmodi.halo.home</item>
+        <item>com.disney.disneyplus</item>
         <!-- Past the five dock slots: the first tile of the next row. -->
         <item>com.apple.atve.androidtv.appletv</item>
         <item>com.apple.atve.amazon.appletv</item>
@@ -37,6 +39,11 @@
         <item>com.apple.airplay.amazon.airplay</item>
         <!-- Opened from its own button in the top bar. -->
         <item>com.kartikmodi.halo.tonight</item>
+        <!-- Hogwarts TV: TV-maker utilities and games nobody opens from Home (Croma / Changhong). -->
+        <item>com.homwee.help</item>
+        <item>com.homwee.multiscreenshare</item>
+        <item>com.gdch.wwtv.mediaplayer</item>
+        <item>com.google.android.play.games</item>
     </string-array>
 
     <!-- The TV's Live TV / tuner app, offered at the end of the Inputs menu. Leave empty to omit. -->
@@ -185,12 +192,18 @@
          colour gradient alone (lightest). -->
     <string name="glass_backdrop" translatable="false">video</string>
     <!-- Its one colour (Midnight): the light shade for focus glow and rim light, the deep shade behind. -->
-    <color name="glass_accent">#FF5B8CFF</color>
-    <color name="glass_background">#FF040914</color>
+    <!-- Hogwarts TV: gold candlelight on a deep night green (Midnight was #FF5B8CFF on #FF040914). -->
+    <color name="glass_accent">#FFE8C46A</color>
+    <color name="glass_background">#FF050E0C</color>
     <!-- White logo per app, "package=logo_name" for a bundled logo_* vector (Simple Icons, CC0), or
          "package=wordmark:TEXT" for a word set in Michroma. Apps not listed get a white initial. -->
     <string-array name="glass_logos" translatable="false">
         <item>com.netflix.ninja=logo_netflix</item>
+        <!-- Hogwarts TV: the Google TV packages of apps whose logo is already bundled. -->
+        <item>com.amazon.amazonvideo.livingroom=logo_primevideo</item>
+        <item>com.google.android.youtube.tv=logo_youtube</item>
+        <item>com.apple.atve.androidtv.appletv=logo_appletv</item>
+        <item>com.sonyliv=logo_sonyliv</item>
         <item>com.amazon.firebat=logo_primevideo</item>
         <item>com.amazon.firetv.youtube=logo_youtube</item>
         <item>com.apple.atve.amazon.appletv=logo_appletv</item>

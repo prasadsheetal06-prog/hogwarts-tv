@@ -338,6 +338,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // still follows the dock.
         if (!cfg.dockTitle) hero.setVisibility(View.GONE);
         greeting = findViewById(R.id.greeting);
+        // Hogwarts TV: Potter lettering for the greeting and the clock, in candle gold, when this build has the
+        // owner's font (git-ignored assets/ambient/private/); otherwise the usual Outfit.
+        try {
+            android.graphics.Typeface potter = android.graphics.Typeface.createFromAsset(getAssets(), "ambient/private/hp_font.ttf");
+            greeting.setTypeface(potter);
+            greeting.setLetterSpacing(0.04f);
+            greeting.setTextColor(0xFFE8C46A);
+            ((TextView) findViewById(R.id.clock)).setTypeface(potter);
+            ((TextView) findViewById(R.id.ampm)).setTypeface(potter);
+        } catch (RuntimeException noFont) {
+            // no private font in this build
+        }
         greetingColor = greeting.getCurrentTextColor();
         btnWifi = findViewById(R.id.btnWifi);
         shamsiDate = findViewById(R.id.shamsiDate);
