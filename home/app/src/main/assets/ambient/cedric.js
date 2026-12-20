@@ -3,7 +3,8 @@
  * bone-shaped name badge and a scarf that is Slytherin green and silver on one side and Gryffindor red
  * and gold on the other. An original drawing (plain SVG), animated with CSS transforms only, so it stays
  * smooth on a slow TV. It replaces Halo TV's liquid blob and keeps the same three calls:
- *   CedricDog.mount(el)   draws him in el
+ *   CedricDog.mount(el, photo)   a moving portrait from photo (a round cut-out in the git-ignored
+ *                                private/ folder) if it loads, else this drawing
  *   CedricDog.mode(m)     idle | listening | thinking | speaking
  *   CedricDog.level(v)    0..1, how loud the voice is now: opens his mouth
  */
@@ -105,17 +106,63 @@
     '</g>' +
     '</svg>';
 
+  // ---------- The moving portrait: a real photo of Cedric in a gold frame, house shields either side.
+  var PHOTO_CSS = [
+    '#cedric .cWrap { position: absolute; left: 8.6%; top: 8.6%; width: 82.8%; height: 82.8%; border-radius: 50%; overflow: hidden; background: #1a2040; }',
+    '#cedric .cWrap::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;',
+    '  background: radial-gradient(circle at 50% 42%, rgba(0,0,0,0) 58%, rgba(20,10,0,.5) 100%); box-shadow: inset 0 0 18px rgba(0,0,0,.6); }',
+    '#cedric .cPhoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 72%;',
+    '  filter: saturate(1.06) contrast(1.04); animation: cPhotoBreathe 4.6s ease-in-out infinite; transition: transform .5s ease; }',
+    '@keyframes cPhotoBreathe { 0%,100% { transform: scale(1.03) translateY(0) rotate(0deg); } 50% { transform: scale(1.055) translateY(-1.2%) rotate(-.6deg); } }',
+    '#cedric[data-mode=listening] .cPhoto { animation: none; transform: scale(1.08) rotate(-6deg); }',
+    '#cedric[data-mode=thinking] .cPhoto { animation: none; transform: scale(1.06) rotate(4deg) translateY(-1%); }',
+    '#cedric[data-mode=speaking] .cPhoto { animation: none; transition: transform .08s linear;',
+    '  transform: scale(calc(1.05 + var(--open, 0) * .035)) translateY(calc(var(--open, 0) * -2.2%)) rotate(calc(var(--open, 0) * -1.5deg)); }',
+    '#cedric .cFrame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }',
+    '#cedric .cGlint { animation: cGlint 7s ease-in-out infinite; }',
+    '@keyframes cGlint { 0%,100% { opacity: .15; } 50% { opacity: .55; } }'
+  ].join('\n');
+  function shield(x, pattern) {
+    return '<g transform="translate(' + x + ' 140)">' +
+      '<path d="M-17 -22 H17 V2 C17 16 8 24 0 29 C-8 24 -17 16 -17 2 Z" fill="url(#' + pattern + ')" stroke="url(#fGold2)" stroke-width="3"/>' +
+      '<path d="M-17 -22 H17 V-15 H-17 Z" fill="url(#fGold2)" opacity=".9"/></g>';
+  }
+  var FRAME =
+    '<svg class="cFrame" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs>' +
+      '<linearGradient id="fGold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a1"/><stop offset=".3" stop-color="#c7952f"/><stop offset=".55" stop-color="#f4d77f"/><stop offset=".8" stop-color="#a87a25"/><stop offset="1" stop-color="#e9c467"/></linearGradient>' +
+      '<linearGradient id="fGoldDark" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5e4212"/><stop offset="1" stop-color="#b8892c"/></linearGradient>' +
+      '<pattern id="pSly" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="9" height="9" fill="#1f6b3f"/><rect width="3.5" height="9" fill="#c4cad1"/></pattern>' +
+      '<pattern id="pGry" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><rect width="9" height="9" fill="#a5232d"/><rect width="3.5" height="9" fill="#e6b43f"/></pattern>' +
+    '</defs>' +
+    '<circle cx="140" cy="140" r="124" fill="none" stroke="url(#fGoldDark)" stroke-width="14"/>' +
+    '<circle cx="140" cy="140" r="124" fill="none" stroke="url(#fGold2)" stroke-width="9"/>' +
+    '<circle cx="140" cy="140" r="131" fill="none" stroke="#7a5718" stroke-width="2"/>' +
+    '<circle cx="140" cy="140" r="117" fill="none" stroke="#3b2808" stroke-width="2" opacity=".8"/>' +
+    '<g fill="#fbe7a1">' + (function () { var d = ''; for (var i = 0; i < 24; i++) { var a = i * Math.PI / 12; d += '<circle cx="' + (140 + 124 * Math.cos(a)).toFixed(1) + '" cy="' + (140 + 124 * Math.sin(a)).toFixed(1) + '" r="1.8"/>'; } return d; })() + '</g>' +
+    '<path class="cGlint" d="M52 70 A110 110 0 0 1 120 22" stroke="#fffbe8" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+    shield(14, 'pSly') + shield(266, 'pGry') +
+    '</svg>';
+
   var root = null;
   window.CedricDog = {
-    mount: function (el) {
+    mount: function (el, photo) {
       if (!document.getElementById('cedricCss')) {
         var st = document.createElement('style');
-        st.id = 'cedricCss'; st.textContent = CSS;
+        st.id = 'cedricCss'; st.textContent = CSS + '\n' + PHOTO_CSS;
         document.head.appendChild(st);
       }
-      el.innerHTML = '<div id="cedric" style="width:100%;height:100%">' + SVG + '</div>';
-      root = el.firstChild;
-      root.dataset.mode = 'idle';
+      var drawn = function () {
+        var mode = root ? root.dataset.mode : 'idle';
+        el.innerHTML = '<div id="cedric" style="width:100%;height:100%">' + SVG + '</div>';
+        root = el.firstChild; root.dataset.mode = mode || 'idle';
+      };
+      if (!photo) { drawn(); return; }
+      el.innerHTML = '<div id="cedric" style="position:relative;width:100%;height:100%"><div class="cWrap"><img class="cPhoto" alt="Cedric"></div>' + FRAME + '</div>';
+      root = el.firstChild; root.dataset.mode = 'idle';
+      var img = root.querySelector('.cPhoto');
+      img.onerror = drawn;   // no private photo in this build: the drawing instead
+      img.src = photo;
     },
     mode: function (m) {
       if (!root) return;

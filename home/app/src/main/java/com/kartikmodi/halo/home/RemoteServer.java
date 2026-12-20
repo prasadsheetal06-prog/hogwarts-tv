@@ -252,9 +252,23 @@ final class RemoteServer {
                 return;
             default:
                 // The Ambient screen's pictures and its blob script; only plain names from assets/ambient.
-                if (path.matches("/ambient/[a-z_]+\\.(webp|jpg|js)")) {
+                // Hogwarts TV: also the git-ignored private/ folder (real Cedric, videos, parchment, font).
+                if (path.matches("/ambient/(private/)?[a-z_]+\\.(webp|jpg|png|js|mp4|ttf)")) {
                     String ext = path.substring(path.lastIndexOf('.') + 1);
-                    serveAsset(out, path.substring(1), "js".equals(ext) ? "text/javascript; charset=utf-8" : "jpg".equals(ext) ? "image/jpeg" : "image/webp");
+                    String type;
+                    switch (ext) {
+                        case "js": type = "text/javascript; charset=utf-8"; break;
+                        case "jpg": type = "image/jpeg"; break;
+                        case "png": type = "image/png"; break;
+                        case "mp4": type = "video/mp4"; break;
+                        case "ttf": type = "font/ttf"; break;
+                        default: type = "image/webp";
+                    }
+                    try {
+                        serveAsset(out, path.substring(1), type);
+                    } catch (IOException missing) {   // a private file this build doesn't have: the page falls back
+                        send(out, 404, "text/plain", "Not found".getBytes(StandardCharsets.UTF_8));
+                    }
                     return;
                 }
                 break;

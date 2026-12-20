@@ -57,6 +57,18 @@ final class TurntableView extends SurfaceView implements SurfaceHolder.Callback,
     // Render thread only.
     private Bitmap arm, armShadow, record, previous, overlay;
     private final Paint shadowPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    // Hogwarts TV: the tonearm in antique brass, to match the sepia deck on the page.
+    private final Paint armPaint = brass();
+
+    private static Paint brass() {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        p.setColorFilter(new android.graphics.ColorMatrixColorFilter(new float[] {
+                0.49f, 0.52f, 0.13f, 0, 0,
+                0.24f, 0.69f, 0.11f, 0, 0,
+                0.18f, 0.36f, 0.31f, 0, 0,
+                0, 0, 0, 1, 0 }));
+        return p;
+    }
     private int shadowDx, shadowDy;
     private long fadeStart, lastFrame;
     private float angle, speed;
@@ -244,7 +256,7 @@ final class TurntableView extends SurfaceView implements SurfaceHolder.Callback,
                     shadowPaint.setColor(Color.argb(Math.round(90 - 25 * lift), 0, 0, 0));
                     c.drawBitmap(armShadow, AX + shadowDx + 5 + 7 * lift, AY + shadowDy + 7 + 9 * lift, shadowPaint);
                 }
-                c.drawBitmap(arm, AX, AY, paint);
+                c.drawBitmap(arm, AX, AY, armPaint);
                 c.restore();
             }
         } finally {

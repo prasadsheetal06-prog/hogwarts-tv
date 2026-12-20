@@ -19,3 +19,6 @@ jarvis/relay/.wrangler/
 jarvis/relay/node_modules/
 .DS_Store
 __pycache__/
+
+# Hogwarts TV: personal assets (family-photo crop, portfolio videos, non-commercial font). Built into your APK, never pushed.
+home/app/src/main/assets/ambient/private/

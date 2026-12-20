@@ -6,7 +6,7 @@
 <!--AMBIENT_BASE-->
 <title>Ambient</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@500;600;700&family=Dancing+Script:wght@500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   /* Laid out on a 1920 x 1080 board, the size of the design, and scaled to the screen. One grid: 48px from the
@@ -19,7 +19,15 @@
     --accent: #e8c46a;
     --gold: #e8c46a;
     --cream: #f6e7b0;
+    /* Hogwarts TV: ink on parchment. The textures are in the git-ignored private/ folder; without them, plain paper. */
+    --ink: #2b1d0e; --ink-dim: #6a5236; --ink-faint: #8a7356; --wax: #7a1f1f;
+    --title: 'HPFont', 'Cinzel', Georgia, serif;
+    --parch: linear-gradient(rgba(240,226,190,.28), rgba(240,226,190,.28)), url(private/parchment.jpg) center / cover, linear-gradient(160deg, #ecdcb6, #d3b98a);
   }
+  @font-face { font-family: 'HPFont'; src: url(private/hp_font.ttf) format('truetype'); font-display: swap; }
+  .glass.parch { background: var(--parch); color: var(--ink);
+    box-shadow: 0 18px 44px rgba(0,0,0,.5), inset 0 0 42px rgba(110,70,20,.5), inset 0 0 0 1.5px rgba(90,55,15,.35); }
+  .glass.parch::before { background: radial-gradient(ellipse at 50% 42%, rgba(255,246,220,.28) 0%, rgba(0,0,0,0) 52%, rgba(95,55,15,.42) 100%); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
@@ -32,7 +40,14 @@
     radial-gradient(1100px 650px at 72% 8%, rgba(80,100,190,.32), transparent 62%),
     radial-gradient(900px 520px at 12% 96%, rgba(150,80,40,.22), transparent 60%),
     linear-gradient(180deg, #090d22 0%, #111a3c 52%, #1b1634 100%); }
-  #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 2s ease; }
+  #bgVid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 2.5s ease;
+    filter: sepia(.35) saturate(.95) brightness(.62); }
+  #bgVid.on { opacity: 1; }
+  #bgShade { position: absolute; inset: 0; opacity: 0; transition: opacity 2.5s ease;
+    background: radial-gradient(ellipse at 50% 38%, rgba(10,8,20,.05), rgba(6,5,14,.72) 88%), linear-gradient(180deg, rgba(8,10,30,.28), rgba(8,6,18,.5)); }
+  #bg.vid #bgShade { opacity: 1; }
+  #bg.vid #sky { opacity: 0; }
   /* The song's colours, very soft, over the waves. */
   #glow { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; opacity: 0; transition: opacity 1.6s ease; mix-blend-mode: screen; }
   #glow.on { opacity: .35; }
@@ -53,17 +68,19 @@
 
   /* ---------- Clock */
   #clockCard { left: 48px; top: 38px; width: 582px; height: 503px; border-radius: 100px;
-    background: linear-gradient(150deg, rgba(70,80,124,.50), rgba(40,48,86,.42));
-    box-shadow: -15px -10px 22px rgba(0,0,0,.25), 0 24px 60px rgba(0,0,0,.35), inset 0 0 0 1.5px rgba(232,196,106,.35), inset 2px 2px 1px rgba(255,255,255,.22); }
+    background: linear-gradient(rgba(240,226,190,.58), rgba(232,214,172,.58)), url(private/parchment_map.jpg) center / cover, linear-gradient(160deg, #ecdcb6, #d3b98a);
+    color: var(--ink); }
   #tower { position: absolute; left: 42px; top: 26px; width: 196px; height: 196px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
-  #clockLbl { position: absolute; left: 262px; top: 58px; font-family: 'Cinzel', Georgia, serif; font-size: 16px; font-weight: 700;
-    letter-spacing: .3em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+  #clockLbl { position: absolute; left: 262px; top: 40px; font-family: var(--title); font-size: 34px; font-weight: 400;
+    color: var(--wax); white-space: nowrap; }
   #date { position: absolute; left: 46px; right: 40px; top: 250px; text-align: center; font-size: 19px; letter-spacing: .1em; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; color: var(--dim); font-weight: 500; white-space: nowrap; }
   #clock { position: absolute; left: 258px; top: 88px; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: 96px; line-height: 1;
-    white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--cream); text-shadow: 0 3px 16px rgba(0,0,0,.35), 0 0 22px rgba(232,196,106,.18); }
-  #clock .ap { font-size: .3em; margin-left: .14em; letter-spacing: .1em; color: var(--gold); }
+    white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); text-shadow: 0 1px 0 rgba(255,245,220,.6); }
+  #clock .ap { font-size: .3em; margin-left: .14em; letter-spacing: .1em; color: var(--wax); }
   #clockBar { position: absolute; left: 44px; top: 232px; width: 495px; height: 3px; border-radius: 2px;
-    background: linear-gradient(90deg, rgba(232,196,106,0), #e8c46a 18%, #f6e7b0 50%, #e8c46a 82%, rgba(232,196,106,0)); }
+    background: linear-gradient(90deg, rgba(43,29,14,0), rgba(43,29,14,.75) 18%, rgba(43,29,14,.85) 50%, rgba(43,29,14,.75) 82%, rgba(43,29,14,0)); }
+  #clockCard #date { color: var(--ink-dim); font-weight: 600; }
+  #clockCard #sunPill { box-shadow: inset 0 2px 1px rgba(255,255,255,.5), inset 0 -2px 2px rgba(0,0,0,.12), 0 0 0 3px rgba(90,55,15,.55), 0 6px 14px rgba(60,35,5,.35); }
 
   /* Sunrise and sunset: a sky-coloured strip; the dial shows how much of the day (or night) is left. */
   #sunPill { position: absolute; left: 49px; top: 288px; width: 485px; height: 186px; border-radius: 60px; overflow: hidden;
@@ -81,10 +98,16 @@
 
   /* ---------- Weather, on the liquid-glass card from the design. */
   #wxCard { left: 701px; top: 38px; width: 454px; height: 509px; border-radius: 100px; opacity: 0; transition: opacity 1.2s ease;
-    background: url(glass_grey.webp) center / 100% 100% no-repeat; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    background: #2a3150; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+  #wxVid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.5s ease;
+    filter: brightness(.78) saturate(.9) sepia(.12); }
+  #wxVid.on { opacity: 1; }
+  #wxCard::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+    box-shadow: inset 0 0 0 11px #4a2e17, inset 0 0 0 13.5px #c99a3b, inset 0 0 0 15px rgba(0,0,0,.35), inset 0 0 40px rgba(0,0,0,.45); }
   #wxCard::before { display: none; }
-  #wxCard.on { opacity: .92; }
-  #wxTint { position: absolute; inset: 0; background: linear-gradient(170deg, rgba(232,196,106,.10), rgba(40,50,110,.28)); }
+  #wxCard.on { opacity: 1; }
+  #wxTint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,30,70,.30), rgba(10,15,40,.55)); }
+  #wCity { font-family: var(--title); font-size: 40px !important; }
   #wIcon .broomFly { transform-box: fill-box; transform-origin: 50% 50%; animation: broomBob var(--dur, 3s) ease-in-out infinite; }
   @keyframes broomBob { 0%,100% { transform: translate(0, 0) rotate(calc(var(--tilt, 4deg) * -1)); } 50% { transform: translate(5px, -8px) rotate(var(--tilt, 4deg)); } }
   #wIcon .broomFly.grounded { animation: none; transform: translate(0, 30px) rotate(17deg); }
@@ -105,28 +128,28 @@
   #wHours { left: 701px; top: 587px; width: 454px; height: 118px; border-radius: 40px; display: flex; justify-content: space-around; align-items: center;
     padding: 0 16px; opacity: 0; transition: opacity 1.2s ease; }
   #wHours.on { opacity: 1; }
-  .hr { text-align: center; font-size: 16px; color: var(--dim); width: 64px; }
-  .hr svg { display: block; width: 46px; height: 34px; margin: 4px auto 2px; }
-  .hr span { color: #fff; font-weight: 500; font-size: 20px; }
-  .hr em { display: block; font-style: normal; font-size: 13px; color: #9fd6ff; min-height: 1em; }
+  .hr { text-align: center; font-size: 16px; color: var(--ink-dim); width: 64px; font-weight: 500; }
+  .hr svg { display: block; width: 46px; height: 34px; margin: 4px auto 2px; filter: sepia(.35) drop-shadow(0 1px 2px rgba(60,30,0,.75)); }
+  .hr span { color: var(--ink); font-weight: 600; font-size: 20px; }
+  .hr em { display: block; font-style: normal; font-size: 13px; color: #1f4f8a; min-height: 1em; font-weight: 600; }
 
   /* Air, wind and rain: a glass tile under the hours, three columns. */
   #wTile { left: 701px; top: 745px; width: 454px; height: 120px; border-radius: 40px; display: flex; align-items: center;
     opacity: 0; transition: opacity 1.2s ease; }
   #wTile.on { opacity: 1; }
   #wTile .col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
-  #wTile .col + .col::before { content: ''; position: absolute; left: 0; top: 24px; bottom: 24px; width: 1.5px; background: rgba(255,255,255,.22); }
-  #wTile .k { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  #wTile .col + .col::before { content: ''; position: absolute; left: 0; top: 24px; bottom: 24px; width: 1.5px; background: rgba(43,29,14,.25); }
+  #wTile .k { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-faint); font-weight: 700; }
   #wTile b { font-size: 32px; font-weight: 500; line-height: 1.1; margin-top: 2px; white-space: nowrap; }
-  #wTile b small { font-size: 16px; font-weight: 400; color: var(--dim); margin-left: 3px; }
-  #wTile .s { font-size: 15px; color: var(--dim); margin-top: 3px; white-space: nowrap; }
+  #wTile b small { font-size: 16px; font-weight: 500; color: var(--ink-dim); margin-left: 3px; }
+  #wTile .s { font-size: 15px; color: var(--ink-dim); margin-top: 3px; white-space: nowrap; font-weight: 500; }
   #aqiCol { --aqi: #8a8a95; }
-  #aqiCol b { color: var(--aqi); text-shadow: 0 0 14px color-mix(in srgb, var(--aqi) 40%, transparent); }
+  #aqiCol b { color: color-mix(in srgb, var(--aqi) 55%, #2b1d0e); }
   #aqiScale { width: 96px; height: 5px; border-radius: 3px; position: relative; margin-top: 5px;
     background: linear-gradient(90deg, #50f0e6, #50ccaa, #f0e641, #ff8a50, #ff5050, #960032); }
   #aqiScale i { position: absolute; top: 50%; left: 0; width: 11px; height: 11px; border-radius: 50%; background: #fff;
     transform: translate(-50%, -50%); box-shadow: 0 0 0 2.5px rgba(0,0,0,.45); transition: left 1s ease; }
-  #windArrow { display: inline-block; width: 24px; height: 24px; vertical-align: -2px; margin-right: 6px; transition: transform 1s ease; }
+  #windArrow { display: inline-block; width: 24px; height: 24px; vertical-align: -2px; margin-right: 6px; transition: transform 1s ease; fill: var(--ink); }
 
   /* ---------- Jarvis */
   #blobBox { position: absolute; left: 1591px; top: 38px; width: 281px; height: 281px; }
@@ -148,23 +171,23 @@
     opacity: 0; transform: translateY(-50%) scale(.92); transform-origin: 100% 50%; z-index: 8;
     transition: opacity .35s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
   #botBubble.on { opacity: 1; transform: translateY(-50%) scale(1); }
-  #bbHeard { font-size: 19px; color: var(--dim); font-style: italic; }
+  #bbHeard { font-size: 19px; color: var(--ink-dim); font-style: italic; font-weight: 500; }
   #bbHeard:empty { display: none; }
-  #bbReply { font-size: 25px; font-weight: 500; line-height: 1.35; margin-top: 6px; }
+  #bbReply { font-family: 'Dancing Script', cursive; font-size: 33px; font-weight: 600; line-height: 1.18; margin-top: 6px; color: #24140a; }
   #bbHeard:empty + #bbReply { margin-top: 0; }
-  #bbReply .w { opacity: 0; transition: opacity .18s ease; }
-  #bbReply .w.on { opacity: 1; }
-  .dots i { display: inline-block; width: 9px; height: 9px; margin: 0 2px; border-radius: 50%; background: var(--fg); animation: dot 1.2s ease-in-out infinite; }
+  #bbReply .w { opacity: 0; filter: blur(3px); transition: opacity .35s ease, filter .6s ease; }   /* ink soaking into the page */
+  #bbReply .w.on { opacity: 1; filter: blur(0); }
+  .dots i { display: inline-block; width: 9px; height: 9px; margin: 0 2px; border-radius: 50%; background: var(--ink); animation: dot 1.2s ease-in-out infinite; }
   .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
   @keyframes dot { 0%,100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-5px); } }
 
   /* ---------- Notes: under Jarvis, newest first. */
   #notes { position: absolute; left: 1462px; top: 359px; width: 410px; max-height: 390px; display: flex; flex-direction: column; gap: 16px; }
-  .note { position: relative; padding: 20px 26px 18px 34px; border-radius: 30px; font-size: 24px; line-height: 1.35; color: var(--fg);
+  .note { position: relative; padding: 18px 26px 16px 34px; border-radius: 22px; font-family: 'Dancing Script', cursive; font-size: 31px; font-weight: 600; line-height: 1.15; color: var(--ink);
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
   .note::after { content: ''; position: absolute; left: 14px; top: 22px; bottom: 22px; width: 5px; border-radius: 3px; background: var(--c, #ffd76a); }
-  .note small { display: block; font-size: 16px; color: var(--faint); margin-top: 6px; letter-spacing: .04em; }
-  .note .due { color: #9fd6ff; font-weight: 500; }
+  .note small { display: block; font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 500; color: var(--ink-dim); margin-top: 6px; letter-spacing: .04em; }
+  .note .due { color: #1f4f8a; font-weight: 600; }
   .note.new { animation: notePop .7s cubic-bezier(.2,.8,.2,1); }
   @keyframes notePop { from { opacity: 0; transform: translateY(-18px) scale(.96); } to { opacity: 1; transform: none; } }
   .note.ring { animation: ring 1.2s ease-in-out 3; }
@@ -176,7 +199,7 @@
   #deck::before { display: none; }
   /* Three layers on the 613 x 462 deck: the bare deck, the record (centre 237,235, radius 172) and the tonearm,
      which turns on its plate (pivot 485,118). The record's light stays still while the record turns. */
-  #deckImg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #deckImg { position: absolute; inset: 0; width: 100%; height: 100%; filter: sepia(.75) saturate(1.5) hue-rotate(-12deg) brightness(.82) contrast(1.08); }
   #discWrap { position: absolute; left: 65px; top: 63px; width: 344px; height: 344px; border-radius: 50%; }
   #disc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform; }
   #sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
@@ -187,9 +210,9 @@
     background: radial-gradient(circle at 35% 30%, #fff, #9a9a9a 60%, #555); box-shadow: 0 1px 3px rgba(0,0,0,.6); }
   #arm { position: absolute; left: 311px; top: 31px; width: 240px; height: 358px; transform-origin: 174px 87px;
     transform: rotate(-18deg); transition: transform 1.2s cubic-bezier(.45,.05,.25,1), filter .35s ease;
-    filter: drop-shadow(5px 7px 4px rgba(0,0,0,.35)); }
+    filter: sepia(.75) saturate(1.5) hue-rotate(-12deg) brightness(.85) drop-shadow(5px 7px 4px rgba(0,0,0,.35)); }
   /* Lifted: the shadow falls further away, as if the arm rose a few millimetres. */
-  #arm.lift { filter: drop-shadow(12px 16px 9px rgba(0,0,0,.28)); }
+  #arm.lift { filter: sepia(.75) saturate(1.5) hue-rotate(-12deg) brightness(.85) drop-shadow(12px 16px 9px rgba(0,0,0,.28)); }
   html.native #disc, html.native #sheen, html.native #spindle, html.native #arm { display: none; }
   #ytHolder { position: fixed; left: -400px; top: 0; width: 220px; height: 220px; overflow: hidden; }
   #ytHolder iframe, #yt { width: 100%; height: 100%; border: 0; }
@@ -212,11 +235,11 @@
   #next span { color: var(--dim); }
 
   /* ---------- The phone link: the code on a white tile with scan corners. */
-  #qrTile { position: absolute; left: 1618px; top: 789px; width: 254px; height: 254px; border-radius: 30px; background: #fff; padding: 34px;
-    box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  #qrTile { position: absolute; left: 1618px; top: 789px; width: 254px; height: 254px; border-radius: 30px; background: var(--parch); padding: 34px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.45), inset 0 0 34px rgba(110,70,20,.45); }
   #qr { width: 100%; height: 100%; }
   #qr img, #qr canvas { width: 100% !important; height: 100% !important; }
-  #qrTile .c { position: absolute; width: 40px; height: 40px; border: 6px solid #111; }
+  #qrTile .c { position: absolute; width: 40px; height: 40px; border: 6px solid var(--ink); }
   #qrTile .c1 { left: 14px; top: 14px; border-right: 0; border-bottom: 0; border-top-left-radius: 14px; }
   #qrTile .c2 { right: 14px; top: 14px; border-left: 0; border-bottom: 0; border-top-right-radius: 14px; }
   #qrTile .c3 { left: 14px; bottom: 14px; border-right: 0; border-top: 0; border-bottom-left-radius: 14px; }
@@ -229,12 +252,12 @@
 </head>
 <body class="paused">
 <div id="board">
-  <div id="bg"><svg id="sky" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="moonGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient></defs><g fill="#fff4cf"><circle cx="1225" cy="27" r="1.3" opacity="0.50"/><circle cx="434" cy="562" r="2.0" opacity="0.35"/><circle cx="1132" cy="32" r="0.9" opacity="0.50"/><circle cx="452" cy="461" r="2.0" opacity="0.50"/><circle cx="1370" cy="535" r="1.6" opacity="0.50"/><circle cx="863" cy="217" r="0.9" opacity="0.50"/><circle cx="1336" cy="264" r="1.1" opacity="0.50"/><circle cx="1829" cy="261" r="0.9" opacity="0.80"/><circle cx="194" cy="645" r="2.0" opacity="0.65"/><circle cx="1544" cy="557" r="2.0" opacity="0.35"/><circle cx="1859" cy="293" r="2.0" opacity="0.65"/><circle cx="1586" cy="473" r="1.3" opacity="0.50"/><circle cx="1349" cy="42" r="1.1" opacity="0.65"/><circle cx="1882" cy="651" r="0.9" opacity="0.80"/><circle cx="538" cy="486" r="1.3" opacity="0.50"/><circle cx="713" cy="166" r="1.3" opacity="0.35"/><circle cx="1167" cy="137" r="1.1" opacity="0.50"/><circle cx="888" cy="211" r="2.0" opacity="0.50"/><circle cx="1311" cy="642" r="0.9" opacity="0.50"/><circle cx="1571" cy="613" r="1.6" opacity="0.65"/><circle cx="136" cy="695" r="2.0" opacity="0.65"/><circle cx="414" cy="383" r="1.6" opacity="0.50"/><circle cx="513" cy="193" r="2.0" opacity="0.65"/><circle cx="1429" cy="330" r="2.0" opacity="0.80"/><circle cx="698" cy="758" r="1.1" opacity="0.80"/><circle cx="183" cy="43" r="0.9" opacity="0.50"/><circle cx="1202" cy="604" r="1.6" opacity="0.35"/><circle cx="741" cy="456" r="1.6" opacity="0.65"/><circle cx="1855" cy="655" r="0.9" opacity="0.35"/><circle cx="1305" cy="412" r="1.3" opacity="0.65"/><circle cx="222" cy="335" r="1.6" opacity="0.35"/><circle cx="1822" cy="667" r="1.3" opacity="0.50"/><circle cx="975" cy="88" r="1.3" opacity="0.50"/><circle cx="300" cy="581" r="2.0" opacity="0.35"/><circle cx="1148" cy="375" r="0.9" opacity="0.65"/><circle cx="1680" cy="633" r="1.3" opacity="0.50"/><circle cx="120" cy="668" r="0.9" opacity="0.35"/><circle cx="1401" cy="622" r="2.0" opacity="0.50"/><circle cx="254" cy="365" r="2.0" opacity="0.50"/><circle cx="514" cy="664" r="1.6" opacity="0.50"/><circle cx="1775" cy="576" r="1.1" opacity="0.65"/><circle cx="768" cy="513" r="1.3" opacity="0.80"/><circle cx="1719" cy="348" r="1.1" opacity="0.50"/><circle cx="132" cy="24" r="2.0" opacity="0.50"/><circle cx="1128" cy="13" r="0.9" opacity="0.50"/><circle cx="138" cy="32" r="1.3" opacity="0.35"/><circle cx="987" cy="217" r="1.6" opacity="0.50"/><circle cx="1035" cy="552" r="2.0" opacity="0.80"/><circle cx="472" cy="364" r="1.6" opacity="0.50"/><circle cx="189" cy="504" r="1.3" opacity="0.80"/><circle cx="791" cy="658" r="0.9" opacity="0.35"/><circle cx="125" cy="556" r="0.9" opacity="0.50"/><circle cx="374" cy="411" r="1.1" opacity="0.80"/><circle cx="359" cy="356" r="0.9" opacity="0.80"/><circle cx="1545" cy="652" r="0.9" opacity="0.35"/><circle cx="1249" cy="415" r="0.9" opacity="0.35"/><circle cx="1770" cy="646" r="1.1" opacity="0.80"/><circle cx="933" cy="169" r="1.6" opacity="0.35"/><circle cx="323" cy="10" r="1.6" opacity="0.65"/><circle cx="1770" cy="598" r="1.3" opacity="0.80"/><circle cx="1334" cy="557" r="2.0" opacity="0.80"/><circle cx="304" cy="231" r="0.9" opacity="0.35"/><circle cx="1431" cy="51" r="2.0" opacity="0.80"/><circle cx="965" cy="649" r="1.1" opacity="0.35"/><circle cx="1835" cy="68" r="1.1" opacity="0.35"/><circle cx="1141" cy="516" r="1.1" opacity="0.80"/><circle cx="238" cy="677" r="1.1" opacity="0.35"/><circle cx="1187" cy="323" r="2.0" opacity="0.65"/><circle cx="1786" cy="162" r="1.3" opacity="0.50"/><circle cx="515" cy="106" r="1.3" opacity="0.80"/></g><circle cx="1330" cy="120" r="110" fill="url(#moonGlow)"/><circle cx="1330" cy="120" r="34" fill="#f3ead0" opacity=".9"/><circle cx="1343" cy="112" r="30" fill="#141c40" opacity=".55"/><path transform="translate(170 0)" d="M820 1080 V930 h20 v-14 h16 v14 h20 v-14 h16 v14 h20 v-14 h16 v14 H960 V880 h14 v-12 h14 v12 h14 v-12 h14 v12 h14 V1080 Z M1040 1080 V770 h-8 l58 -120 l58 120 h-8 V1080 Z M1180 1080 V830 h-6 l40 -84 l40 84 h-6 V1080 Z M1250 1080 V900 h18 v-12 h16 v12 h18 v-12 h16 v12 h18 v-12 h16 v12 h18 v-12 h16 v12 H1400 V1080 Z M930 1080 V860 h-5 l27 -58 l27 58 h-5 V1080 Z M1420 1080 V860 h-5 l24 -66 l24 66 h-5 V1080 Z M600 1080 V1010 H820 V1080 H800 V1040 a20 20 0 0 0 -40 0 V1080 H740 V1040 a20 20 0 0 0 -40 0 V1080 H680 V1040 a20 20 0 0 0 -40 0 V1080 Z" fill="#060918" opacity=".82"/><g fill="#e8c46a" opacity=".75" transform="translate(170 0)"><rect x="1080" y="820" width="10" height="18" rx="3"/><rect x="1080" y="870" width="10" height="18" rx="3"/><rect x="1100" y="845" width="10" height="18" rx="3"/><rect x="1208" y="880" width="8" height="14" rx="3"/><rect x="1222" y="915" width="8" height="14" rx="3"/><rect x="870" y="960" width="8" height="12" rx="3"/><rect x="1000" y="920" width="8" height="12" rx="3"/><rect x="1300" y="940" width="8" height="12" rx="3"/><rect x="1340" y="960" width="8" height="12" rx="3"/><rect x="948" y="900" width="7" height="12" rx="3"/><rect x="1435" y="905" width="7" height="12" rx="3"/></g></svg></div>
+  <div id="bg"><video id="bgVid" muted loop playsinline></video><div id="bgShade"></div><svg id="sky" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="moonGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient></defs><g fill="#fff4cf"><circle cx="1225" cy="27" r="1.3" opacity="0.50"/><circle cx="434" cy="562" r="2.0" opacity="0.35"/><circle cx="1132" cy="32" r="0.9" opacity="0.50"/><circle cx="452" cy="461" r="2.0" opacity="0.50"/><circle cx="1370" cy="535" r="1.6" opacity="0.50"/><circle cx="863" cy="217" r="0.9" opacity="0.50"/><circle cx="1336" cy="264" r="1.1" opacity="0.50"/><circle cx="1829" cy="261" r="0.9" opacity="0.80"/><circle cx="194" cy="645" r="2.0" opacity="0.65"/><circle cx="1544" cy="557" r="2.0" opacity="0.35"/><circle cx="1859" cy="293" r="2.0" opacity="0.65"/><circle cx="1586" cy="473" r="1.3" opacity="0.50"/><circle cx="1349" cy="42" r="1.1" opacity="0.65"/><circle cx="1882" cy="651" r="0.9" opacity="0.80"/><circle cx="538" cy="486" r="1.3" opacity="0.50"/><circle cx="713" cy="166" r="1.3" opacity="0.35"/><circle cx="1167" cy="137" r="1.1" opacity="0.50"/><circle cx="888" cy="211" r="2.0" opacity="0.50"/><circle cx="1311" cy="642" r="0.9" opacity="0.50"/><circle cx="1571" cy="613" r="1.6" opacity="0.65"/><circle cx="136" cy="695" r="2.0" opacity="0.65"/><circle cx="414" cy="383" r="1.6" opacity="0.50"/><circle cx="513" cy="193" r="2.0" opacity="0.65"/><circle cx="1429" cy="330" r="2.0" opacity="0.80"/><circle cx="698" cy="758" r="1.1" opacity="0.80"/><circle cx="183" cy="43" r="0.9" opacity="0.50"/><circle cx="1202" cy="604" r="1.6" opacity="0.35"/><circle cx="741" cy="456" r="1.6" opacity="0.65"/><circle cx="1855" cy="655" r="0.9" opacity="0.35"/><circle cx="1305" cy="412" r="1.3" opacity="0.65"/><circle cx="222" cy="335" r="1.6" opacity="0.35"/><circle cx="1822" cy="667" r="1.3" opacity="0.50"/><circle cx="975" cy="88" r="1.3" opacity="0.50"/><circle cx="300" cy="581" r="2.0" opacity="0.35"/><circle cx="1148" cy="375" r="0.9" opacity="0.65"/><circle cx="1680" cy="633" r="1.3" opacity="0.50"/><circle cx="120" cy="668" r="0.9" opacity="0.35"/><circle cx="1401" cy="622" r="2.0" opacity="0.50"/><circle cx="254" cy="365" r="2.0" opacity="0.50"/><circle cx="514" cy="664" r="1.6" opacity="0.50"/><circle cx="1775" cy="576" r="1.1" opacity="0.65"/><circle cx="768" cy="513" r="1.3" opacity="0.80"/><circle cx="1719" cy="348" r="1.1" opacity="0.50"/><circle cx="132" cy="24" r="2.0" opacity="0.50"/><circle cx="1128" cy="13" r="0.9" opacity="0.50"/><circle cx="138" cy="32" r="1.3" opacity="0.35"/><circle cx="987" cy="217" r="1.6" opacity="0.50"/><circle cx="1035" cy="552" r="2.0" opacity="0.80"/><circle cx="472" cy="364" r="1.6" opacity="0.50"/><circle cx="189" cy="504" r="1.3" opacity="0.80"/><circle cx="791" cy="658" r="0.9" opacity="0.35"/><circle cx="125" cy="556" r="0.9" opacity="0.50"/><circle cx="374" cy="411" r="1.1" opacity="0.80"/><circle cx="359" cy="356" r="0.9" opacity="0.80"/><circle cx="1545" cy="652" r="0.9" opacity="0.35"/><circle cx="1249" cy="415" r="0.9" opacity="0.35"/><circle cx="1770" cy="646" r="1.1" opacity="0.80"/><circle cx="933" cy="169" r="1.6" opacity="0.35"/><circle cx="323" cy="10" r="1.6" opacity="0.65"/><circle cx="1770" cy="598" r="1.3" opacity="0.80"/><circle cx="1334" cy="557" r="2.0" opacity="0.80"/><circle cx="304" cy="231" r="0.9" opacity="0.35"/><circle cx="1431" cy="51" r="2.0" opacity="0.80"/><circle cx="965" cy="649" r="1.1" opacity="0.35"/><circle cx="1835" cy="68" r="1.1" opacity="0.35"/><circle cx="1141" cy="516" r="1.1" opacity="0.80"/><circle cx="238" cy="677" r="1.1" opacity="0.35"/><circle cx="1187" cy="323" r="2.0" opacity="0.65"/><circle cx="1786" cy="162" r="1.3" opacity="0.50"/><circle cx="515" cy="106" r="1.3" opacity="0.80"/></g><circle cx="1330" cy="120" r="110" fill="url(#moonGlow)"/><circle cx="1330" cy="120" r="34" fill="#f3ead0" opacity=".9"/><circle cx="1343" cy="112" r="30" fill="#141c40" opacity=".55"/><path transform="translate(170 0)" d="M820 1080 V930 h20 v-14 h16 v14 h20 v-14 h16 v14 h20 v-14 h16 v14 H960 V880 h14 v-12 h14 v12 h14 v-12 h14 v12 h14 V1080 Z M1040 1080 V770 h-8 l58 -120 l58 120 h-8 V1080 Z M1180 1080 V830 h-6 l40 -84 l40 84 h-6 V1080 Z M1250 1080 V900 h18 v-12 h16 v12 h18 v-12 h16 v12 h18 v-12 h16 v12 h18 v-12 h16 v12 H1400 V1080 Z M930 1080 V860 h-5 l27 -58 l27 58 h-5 V1080 Z M1420 1080 V860 h-5 l24 -66 l24 66 h-5 V1080 Z M600 1080 V1010 H820 V1080 H800 V1040 a20 20 0 0 0 -40 0 V1080 H740 V1040 a20 20 0 0 0 -40 0 V1080 H680 V1040 a20 20 0 0 0 -40 0 V1080 Z" fill="#060918" opacity=".82"/><g fill="#e8c46a" opacity=".75" transform="translate(170 0)"><rect x="1080" y="820" width="10" height="18" rx="3"/><rect x="1080" y="870" width="10" height="18" rx="3"/><rect x="1100" y="845" width="10" height="18" rx="3"/><rect x="1208" y="880" width="8" height="14" rx="3"/><rect x="1222" y="915" width="8" height="14" rx="3"/><rect x="870" y="960" width="8" height="12" rx="3"/><rect x="1000" y="920" width="8" height="12" rx="3"/><rect x="1300" y="940" width="8" height="12" rx="3"/><rect x="1340" y="960" width="8" height="12" rx="3"/><rect x="948" y="900" width="7" height="12" rx="3"/><rect x="1435" y="905" width="7" height="12" rx="3"/></g></svg></div>
   <canvas id="glow" width="32" height="18"></canvas>
   <div id="drift">
 
-    <div id="clockCard" class="glass">
-      <svg id="tower" viewBox="0 0 200 200"><defs><radialGradient id="fFace" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#2a3566"/><stop offset="1" stop-color="#0d1228"/></radialGradient><linearGradient id="fGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8c"/><stop offset=".45" stop-color="#c99a3b"/><stop offset=".7" stop-color="#f1d27a"/><stop offset="1" stop-color="#9c7326"/></linearGradient></defs><circle cx="100" cy="100" r="93" fill="url(#fFace)" stroke="url(#fGold)" stroke-width="7"/><circle cx="100" cy="100" r="84" fill="none" stroke="#c99a3b" stroke-width="1.2" opacity=".55"/><g stroke="#e8c46a" stroke-linecap="round" opacity=".9"><path d="M108.4 20.4L107.9 24.4" stroke-width="1.3"/><path d="M116.6 21.7L115.8 25.7" stroke-width="1.3"/><path d="M124.7 23.9L123.5 27.7" stroke-width="1.3"/><path d="M132.5 26.9L130.9 30.6" stroke-width="1.3"/><path d="M140.0 30.7L135.0 39.4" stroke-width="3.2"/><path d="M147.0 35.3L144.7 38.5" stroke-width="1.3"/><path d="M153.5 40.5L150.9 43.5" stroke-width="1.3"/><path d="M159.5 46.5L156.5 49.1" stroke-width="1.3"/><path d="M164.7 53.0L161.5 55.3" stroke-width="1.3"/><path d="M169.3 60.0L160.6 65.0" stroke-width="3.2"/><path d="M173.1 67.5L169.4 69.1" stroke-width="1.3"/><path d="M176.1 75.3L172.3 76.5" stroke-width="1.3"/><path d="M178.3 83.4L174.3 84.2" stroke-width="1.3"/><path d="M179.6 91.6L175.6 92.1" stroke-width="1.3"/><path d="M179.6 108.4L175.6 107.9" stroke-width="1.3"/><path d="M178.3 116.6L174.3 115.8" stroke-width="1.3"/><path d="M176.1 124.7L172.3 123.5" stroke-width="1.3"/><path d="M173.1 132.5L169.4 130.9" stroke-width="1.3"/><path d="M169.3 140.0L160.6 135.0" stroke-width="3.2"/><path d="M164.7 147.0L161.5 144.7" stroke-width="1.3"/><path d="M159.5 153.5L156.5 150.9" stroke-width="1.3"/><path d="M153.5 159.5L150.9 156.5" stroke-width="1.3"/><path d="M147.0 164.7L144.7 161.5" stroke-width="1.3"/><path d="M140.0 169.3L135.0 160.6" stroke-width="3.2"/><path d="M132.5 173.1L130.9 169.4" stroke-width="1.3"/><path d="M124.7 176.1L123.5 172.3" stroke-width="1.3"/><path d="M116.6 178.3L115.8 174.3" stroke-width="1.3"/><path d="M108.4 179.6L107.9 175.6" stroke-width="1.3"/><path d="M91.6 179.6L92.1 175.6" stroke-width="1.3"/><path d="M83.4 178.3L84.2 174.3" stroke-width="1.3"/><path d="M75.3 176.1L76.5 172.3" stroke-width="1.3"/><path d="M67.5 173.1L69.1 169.4" stroke-width="1.3"/><path d="M60.0 169.3L65.0 160.6" stroke-width="3.2"/><path d="M53.0 164.7L55.3 161.5" stroke-width="1.3"/><path d="M46.5 159.5L49.1 156.5" stroke-width="1.3"/><path d="M40.5 153.5L43.5 150.9" stroke-width="1.3"/><path d="M35.3 147.0L38.5 144.7" stroke-width="1.3"/><path d="M30.7 140.0L39.4 135.0" stroke-width="3.2"/><path d="M26.9 132.5L30.6 130.9" stroke-width="1.3"/><path d="M23.9 124.7L27.7 123.5" stroke-width="1.3"/><path d="M21.7 116.6L25.7 115.8" stroke-width="1.3"/><path d="M20.4 108.4L24.4 107.9" stroke-width="1.3"/><path d="M20.4 91.6L24.4 92.1" stroke-width="1.3"/><path d="M21.7 83.4L25.7 84.2" stroke-width="1.3"/><path d="M23.9 75.3L27.7 76.5" stroke-width="1.3"/><path d="M26.9 67.5L30.6 69.1" stroke-width="1.3"/><path d="M30.7 60.0L39.4 65.0" stroke-width="3.2"/><path d="M35.3 53.0L38.5 55.3" stroke-width="1.3"/><path d="M40.5 46.5L43.5 49.1" stroke-width="1.3"/><path d="M46.5 40.5L49.1 43.5" stroke-width="1.3"/><path d="M53.0 35.3L55.3 38.5" stroke-width="1.3"/><path d="M60.0 30.7L65.0 39.4" stroke-width="3.2"/><path d="M67.5 26.9L69.1 30.6" stroke-width="1.3"/><path d="M75.3 23.9L76.5 27.7" stroke-width="1.3"/><path d="M83.4 21.7L84.2 25.7" stroke-width="1.3"/><path d="M91.6 20.4L92.1 24.4" stroke-width="1.3"/></g><g font-family="Cinzel, Georgia, serif" font-weight="700" font-size="19" fill="#f1d27a" text-anchor="middle"><text x="100" y="40">XII</text><text x="164" y="107">III</text><text x="100" y="173">VI</text><text x="37" y="107">IX</text></g><g id="hHour"><path d="M100 108 L100 54" stroke="#f1d27a" stroke-width="7" stroke-linecap="round"/></g><g id="hMin"><path d="M100 112 L100 28" stroke="#f6e7b0" stroke-width="4.5" stroke-linecap="round"/></g><g id="hSec"><path d="M100 120 L100 24" stroke="#c63a3a" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="24" r="3" fill="#c63a3a"/></g><circle cx="100" cy="100" r="7" fill="url(#fGold)"/><circle cx="100" cy="100" r="2.5" fill="#5b3f12"/></svg>
+    <div id="clockCard" class="glass parch">
+      <svg id="tower" viewBox="0 0 200 200"><defs><radialGradient id="fFace" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fbf3dc"/><stop offset=".75" stop-color="#e6d3a6"/><stop offset="1" stop-color="#c9ad74"/></radialGradient><linearGradient id="fGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc8c"/><stop offset=".45" stop-color="#c99a3b"/><stop offset=".7" stop-color="#f1d27a"/><stop offset="1" stop-color="#9c7326"/></linearGradient></defs><circle cx="100" cy="100" r="93" fill="url(#fFace)" stroke="url(#fGold)" stroke-width="7"/><circle cx="100" cy="100" r="84" fill="none" stroke="#c99a3b" stroke-width="1.2" opacity=".55"/><g stroke="#2b1d0e" stroke-linecap="round" opacity=".85"><path d="M108.4 20.4L107.9 24.4" stroke-width="1.3"/><path d="M116.6 21.7L115.8 25.7" stroke-width="1.3"/><path d="M124.7 23.9L123.5 27.7" stroke-width="1.3"/><path d="M132.5 26.9L130.9 30.6" stroke-width="1.3"/><path d="M140.0 30.7L135.0 39.4" stroke-width="3.2"/><path d="M147.0 35.3L144.7 38.5" stroke-width="1.3"/><path d="M153.5 40.5L150.9 43.5" stroke-width="1.3"/><path d="M159.5 46.5L156.5 49.1" stroke-width="1.3"/><path d="M164.7 53.0L161.5 55.3" stroke-width="1.3"/><path d="M169.3 60.0L160.6 65.0" stroke-width="3.2"/><path d="M173.1 67.5L169.4 69.1" stroke-width="1.3"/><path d="M176.1 75.3L172.3 76.5" stroke-width="1.3"/><path d="M178.3 83.4L174.3 84.2" stroke-width="1.3"/><path d="M179.6 91.6L175.6 92.1" stroke-width="1.3"/><path d="M179.6 108.4L175.6 107.9" stroke-width="1.3"/><path d="M178.3 116.6L174.3 115.8" stroke-width="1.3"/><path d="M176.1 124.7L172.3 123.5" stroke-width="1.3"/><path d="M173.1 132.5L169.4 130.9" stroke-width="1.3"/><path d="M169.3 140.0L160.6 135.0" stroke-width="3.2"/><path d="M164.7 147.0L161.5 144.7" stroke-width="1.3"/><path d="M159.5 153.5L156.5 150.9" stroke-width="1.3"/><path d="M153.5 159.5L150.9 156.5" stroke-width="1.3"/><path d="M147.0 164.7L144.7 161.5" stroke-width="1.3"/><path d="M140.0 169.3L135.0 160.6" stroke-width="3.2"/><path d="M132.5 173.1L130.9 169.4" stroke-width="1.3"/><path d="M124.7 176.1L123.5 172.3" stroke-width="1.3"/><path d="M116.6 178.3L115.8 174.3" stroke-width="1.3"/><path d="M108.4 179.6L107.9 175.6" stroke-width="1.3"/><path d="M91.6 179.6L92.1 175.6" stroke-width="1.3"/><path d="M83.4 178.3L84.2 174.3" stroke-width="1.3"/><path d="M75.3 176.1L76.5 172.3" stroke-width="1.3"/><path d="M67.5 173.1L69.1 169.4" stroke-width="1.3"/><path d="M60.0 169.3L65.0 160.6" stroke-width="3.2"/><path d="M53.0 164.7L55.3 161.5" stroke-width="1.3"/><path d="M46.5 159.5L49.1 156.5" stroke-width="1.3"/><path d="M40.5 153.5L43.5 150.9" stroke-width="1.3"/><path d="M35.3 147.0L38.5 144.7" stroke-width="1.3"/><path d="M30.7 140.0L39.4 135.0" stroke-width="3.2"/><path d="M26.9 132.5L30.6 130.9" stroke-width="1.3"/><path d="M23.9 124.7L27.7 123.5" stroke-width="1.3"/><path d="M21.7 116.6L25.7 115.8" stroke-width="1.3"/><path d="M20.4 108.4L24.4 107.9" stroke-width="1.3"/><path d="M20.4 91.6L24.4 92.1" stroke-width="1.3"/><path d="M21.7 83.4L25.7 84.2" stroke-width="1.3"/><path d="M23.9 75.3L27.7 76.5" stroke-width="1.3"/><path d="M26.9 67.5L30.6 69.1" stroke-width="1.3"/><path d="M30.7 60.0L39.4 65.0" stroke-width="3.2"/><path d="M35.3 53.0L38.5 55.3" stroke-width="1.3"/><path d="M40.5 46.5L43.5 49.1" stroke-width="1.3"/><path d="M46.5 40.5L49.1 43.5" stroke-width="1.3"/><path d="M53.0 35.3L55.3 38.5" stroke-width="1.3"/><path d="M60.0 30.7L65.0 39.4" stroke-width="3.2"/><path d="M67.5 26.9L69.1 30.6" stroke-width="1.3"/><path d="M75.3 23.9L76.5 27.7" stroke-width="1.3"/><path d="M83.4 21.7L84.2 25.7" stroke-width="1.3"/><path d="M91.6 20.4L92.1 24.4" stroke-width="1.3"/></g><g font-family="Cinzel, Georgia, serif" font-weight="700" font-size="19" fill="#2b1d0e" text-anchor="middle"><text x="100" y="40">XII</text><text x="164" y="107">III</text><text x="100" y="173">VI</text><text x="37" y="107">IX</text></g><g id="hHour"><path d="M100 108 L100 54" stroke="#2b1d0e" stroke-width="7" stroke-linecap="round"/></g><g id="hMin"><path d="M100 112 L100 28" stroke="#3a2814" stroke-width="4.5" stroke-linecap="round"/></g><g id="hSec"><path d="M100 120 L100 24" stroke="#a5232d" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="24" r="3" fill="#a5232d"/></g><circle cx="100" cy="100" r="7" fill="url(#fGold)"/><circle cx="100" cy="100" r="2.5" fill="#5b3f12"/></svg>
       <div id="clockLbl">Hogwarts time</div>
       <div id="clock">--:--</div>
       <div id="clockBar"></div>
@@ -257,6 +280,7 @@
     </div>
 
     <div id="wxCard" class="glass">
+      <video id="wxVid" muted loop playsinline></video>
       <div id="wxTint"></div>
       <svg class="drops" viewBox="0 0 454 509"><g id="dropsG"></g></svg>
       <div id="wCity">Locating…</div>
@@ -266,8 +290,8 @@
       <div id="wSub"></div>
       <div id="wRow"></div>
     </div>
-    <div id="wHours" class="glass"></div>
-    <div id="wTile" class="glass">
+    <div id="wHours" class="glass parch"></div>
+    <div id="wTile" class="glass parch">
       <div class="col" id="aqiCol"><span class="k">Air</span><b id="aqiNum">–</b><span class="s" id="aqiBand">–</span><div id="aqiScale"><i id="aqiM"></i></div></div>
       <div class="col"><span class="k">Wind</span><b><svg id="windArrow" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l6 18-6-4-6 4z"/></svg><span id="windV">–</span><small id="windU"></small></b><span class="s" id="windG"></span></div>
       <div class="col"><span class="k">Rain</span><b id="rainV">–</b><span class="s" id="rainS"></span></div>
@@ -278,7 +302,7 @@
       <div id="rings"><i></i><i></i><i></i></div>
       <div id="blob"></div>
     </div>
-    <div id="botBubble" class="glass"><div id="bbHeard"></div><div id="bbReply"></div></div>
+    <div id="botBubble" class="glass parch"><div id="bbHeard"></div><div id="bbReply"></div></div>
 
     <div id="notes"></div>
 
@@ -318,6 +342,23 @@
     $('board').style.transform = 'translate(' + ((window.innerWidth - 1920 * k) / 2) + 'px,' + ((window.innerHeight - 1080 * k) / 2) + 'px) scale(' + k + ')';
   }
   fit(); window.addEventListener('resize', function () { fit(); placeDeck(); placeBlob(); });
+
+  // ---------- Hogwarts TV: real footage from the git-ignored private/ folder. As a blob it loops without the
+  // server needing to support seeking; if the file isn't there, the drawn sky and glass stay.
+  function loopVideo(el, url, onShow) {
+    if (!el) return;
+    el.muted = true; el.loop = true; el.playsInline = true;
+    el.addEventListener('canplay', function () {
+      el.classList.add('on'); if (onShow) onShow();
+      var pr = el.play(); if (pr && pr.catch) pr.catch(function () {});
+    }, { once: true });
+    el.addEventListener('error', function () { if (el.parentNode) el.parentNode.removeChild(el); }, { once: true });
+    fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (b) { el.src = URL.createObjectURL(b); })
+      .catch(function () { if (location.protocol === 'file:') el.src = url; else if (el.parentNode) el.parentNode.removeChild(el); });
+  }
+  loopVideo($('bgVid'), 'private/library.mp4', function () { $('bg').classList.add('vid'); });
+  loopVideo($('wxVid'), 'private/clouds.mp4');
 
   // ---------- State, kept here and reported to the server on every sync.
   var saved = {};
@@ -589,7 +630,7 @@
   weather(); setInterval(weather, 15 * 60 * 1000);
 
   // ---------- Phone link.
-  try { new QRCode($('qr'), { text: phoneUrl, width: 256, height: 256, colorDark: '#000', colorLight: '#fff', correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+  try { new QRCode($('qr'), { text: phoneUrl, width: 256, height: 256, colorDark: '#1e1409', colorLight: '#efe2c2', correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
 
   // ---------- Notes.
   var NOTE_COLORS = { sun: '#ffd76a', rose: '#ff7a9a', sky: '#7cc4ff', mint: '#6fe3b5', lilac: '#b79bff' };
@@ -601,7 +642,7 @@
       var pending = n.at && !n.fired;
       var meta = pending ? '<span class="due">⏰ ' + (new Date(n.at).toDateString() === new Date().toDateString() ? '' : 'Tomorrow ') + hhmm(new Date(n.at)) + '</span>'
         : n.at ? '⏰ ' + hhmm(new Date(n.at)) : hhmm(t);
-      return '<div class="note glass' + (n.id === newId ? ' new' : '') + (n.id === ringId ? ' ring' : '') + '" style="--c:' + (NOTE_COLORS[n.color] || NOTE_COLORS.sun) + '">' +
+      return '<div class="note glass parch' + (n.id === newId ? ' new' : '') + (n.id === ringId ? ' ring' : '') + '" style="--c:' + (NOTE_COLORS[n.color] || NOTE_COLORS.sun) + '">' +
         esc(n.text) + '<small>' + meta + '</small></div>';
     }).join('');
     // Only whole notes that fit between Jarvis and the QR code; the rest are counted.
@@ -641,7 +682,7 @@
   // browser, by WebGL here. Either way the page only says what it is doing and how loud the voice is.
   // Hogwarts TV: Cedric is drawn by the page (cedric.js, CSS animation only), never by the native blob.
   var NATIVE_BLOB = false;
-  CedricDog.mount($('blob'));
+  CedricDog.mount($('blob'), 'private/cedric.png');
   var lastBlob = '';
   function placeBlob() {
     if (!NATIVE_BLOB) return;

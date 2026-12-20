@@ -575,6 +575,9 @@ final class JarvisLink {
             }
         }
         ctx.put("notes_and_reminders_current_only", current);
+        // Hogwarts TV: the apps used most on this TV this week (names and hours only), for fitting suggestions.
+        String used = AppUsage.summary(app);
+        if (!used.isEmpty()) ctx.put("tv_apps_used_most_last_7_days", used);
         JSONArray past = new JSONArray();
         String mem;
         synchronized (history) {

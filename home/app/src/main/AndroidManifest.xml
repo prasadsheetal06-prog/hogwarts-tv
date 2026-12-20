@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Ambient screen only: YouTube, weather and the phone remote's web server (RemoteServer). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Hogwarts TV: which apps are used most (names and hours only), for Cedric. Granted by install.sh over ADB. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- Voice assistant (in testing): the TV's built-in microphone. Granted with pm grant at install. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Measuring Jarvis's own voice (Visualizer) to move the mouth. -->
